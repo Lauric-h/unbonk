@@ -5,6 +5,9 @@
                    https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
 
     <entity name="App\Domain\NutritionPlan\Entity\NutritionPlan" table="nutrition_plans">
+        <unique-constraints>
+            <unique-constraint name="uniq_nutrition_plan_runner_race" columns="runner_race_id"/>
+        </unique-constraints>
 
         <id name="id" type="string" length="36">
             <generator strategy="NONE"/>

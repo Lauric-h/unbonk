@@ -37,7 +37,7 @@ final readonly class CreateNutritionPlanCommandHandler implements CommandHandler
         );
 
         $plan = NutritionPlan::create(
-            id: $this->idGenerator->generate(),
+            id: $command->nutritionPlanId,
             runnerRaceId: $command->runnerRaceId,
             orderedSegmentIds: $orderedSegmentIds,
             idGenerator: fn (int $position): string => $this->idGenerator->generate(),
