@@ -12,6 +12,7 @@ final readonly class RunnerRaceSummaryReadModel
         public int $distance,
         public int $ascent,
         public int $descent,
+        public ?bool $nutritionPlanValidated = null,
     ) {
     }
 }

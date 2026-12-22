@@ -64,7 +64,11 @@ final class NutritionPlanReadModelAssemblerTest extends TestCase
             new NutritionItem('item-2', 'food-2', 'Barre', Carbs::fromGrams(15), 1),
         );
 
-        $readModel = (new NutritionPlanReadModelAssembler())->assemble($plan, $race);
+        $assembler = new NutritionPlanReadModelAssembler();
+        self::assertFalse($assembler->assemble($plan, $race)->validated);
+        $plan->validate();
+        $readModel = $assembler->assemble($plan, $race);
+        self::assertTrue($readModel->validated);
 
         self::assertSame('Annecy', $readModel->location);
         self::assertSame(12000, $readModel->distance);

@@ -3,10 +3,13 @@
 namespace App\UI\Http\Web\Race;
 
 use App\Application\Race\UseCase\GetMyRaces\GetMyRacesQuery;
-use App\Domain\User\Entity\User;
+use App\Application\Race\UseCase\GetMyRaces\RacePeriodFilter;
+use App\Application\Race\UseCase\GetMyRaces\RaceSort;
+use App\Application\Race\UseCase\GetMyRaces\ReadModel\MyRacesListReadModel;
 use App\Infrastructure\Shared\Bus\QueryBus;
 use App\Infrastructure\User\Security\UserAdapter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -19,11 +22,23 @@ final class GetMyRacesController extends AbstractController
     }
 
     public function __invoke(
+        Request $request,
         #[CurrentUser]
         UserAdapter $user,
     ): Response {
+        $params = $request->query->all();
+        $filter = RacePeriodFilter::tryFrom(is_string($params['filter'] ?? null) ? $params['filter'] : '') ?? RacePeriodFilter::Upcoming;
+        $search = trim(is_string($params['q'] ?? null) ? $params['q'] : '');
+        $sort = RaceSort::tryFrom(is_string($params['sort'] ?? null) ? $params['sort'] : '') ?? RaceSort::DateAsc;
+
+        /** @var MyRacesListReadModel $result */
+        $result = $this->queryBus->query(new GetMyRacesQuery($user->getUser()->id, $filter, $search, $sort));
+
         return $this->render('race/my_races_list.html.twig', [
-            'races' => $this->queryBus->query(new GetMyRacesQuery($user->getUser()->id)),
+            'result' => $result,
+            'filter' => $filter->value,
+            'search' => $search,
+            'sort' => $sort->value,
         ]);
     }
 }

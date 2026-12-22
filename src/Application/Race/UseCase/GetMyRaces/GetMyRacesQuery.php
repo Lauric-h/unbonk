@@ -6,7 +6,12 @@ use App\Domain\Shared\Bus\QueryInterface;
 
 final readonly class GetMyRacesQuery implements QueryInterface
 {
-    public function __construct(public string $runnerId)
-    {
+    public function __construct(
+        public string $runnerId,
+        public RacePeriodFilter $filter = RacePeriodFilter::Upcoming,
+        public string $search = '',
+        public RaceSort $sort = RaceSort::DateAsc,
+        public ?\DateTimeImmutable $now = null,
+    ) {
     }
 }

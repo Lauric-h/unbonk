@@ -14,6 +14,8 @@ final class NutritionPlan
      */
     private Collection $segmentPlans;
 
+    private bool $validated = false;
+
     private function __construct(
         private readonly string $id,
         private readonly string $runnerRaceId,
@@ -80,6 +82,16 @@ final class NutritionPlan
     public function rename(string $name): void
     {
         $this->name = $name;
+    }
+
+    public function isValidated(): bool
+    {
+        return $this->validated;
+    }
+
+    public function validate(): void
+    {
+        $this->validated = true;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

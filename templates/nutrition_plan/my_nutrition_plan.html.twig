@@ -13,6 +13,13 @@
         <li>D- : {{ nutrition_plan.descent }} m</li>
     </ul>
     <p>Total : <strong>{{ nutrition_plan.totalCarbsInGrams }} g de glucides</strong></p>
+    <p>Statut : {{ nutrition_plan.validated ? 'Validé' : 'À valider' }}</p>
+    {% if not nutrition_plan.validated %}
+        <form action="{{ url('app.nutrition_plan.validate', {nutritionPlanId: nutrition_plan.id}) }}" method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('nutrition_plan_validate_' ~ nutrition_plan.id) }}">
+            <button type="submit">Valider le plan</button>
+        </form>
+    {% endif %}
     <ol>
         {% for segment in nutrition_plan.segmentPlans %}
             <li>

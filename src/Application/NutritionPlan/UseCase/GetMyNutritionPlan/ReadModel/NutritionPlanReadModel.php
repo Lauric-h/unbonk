@@ -19,6 +19,7 @@ final class NutritionPlanReadModel
         public int $descent,
         public int $totalCarbsInGrams,
         public array $segmentPlans,
+        public bool $validated,
     ) {
     }
 }

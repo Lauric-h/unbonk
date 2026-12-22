@@ -31,6 +31,7 @@ final class NutritionPlanReadModelAssembler
             ascent: $race->ascent,
             descent: $race->descent,
             totalCarbsInGrams: $plan->totalCarbs()->grams,
+            validated: $plan->isValidated(),
             segmentPlans: array_map(
                 fn (SegmentNutritionPlan $segmentPlan) => $this->assembleSegment($segmentPlan, $segmentsById),
                 $plan->getSegmentPlans(),

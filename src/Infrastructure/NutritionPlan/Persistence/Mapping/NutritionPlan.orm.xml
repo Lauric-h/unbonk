@@ -16,6 +16,7 @@
         <field name="runnerRaceId" type="string" length="36" column="runner_race_id"/>
         <field name="name" type="string" length="255" nullable="true"/>
         <field name="createdAt" type="datetime_immutable" column="created_at"/>
+        <field name="validated" type="boolean"/>
 
         <!--
             cascade-persist : NutritionPlan::create() construit ses SegmentNutritionPlan

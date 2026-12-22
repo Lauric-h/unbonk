@@ -4,14 +4,41 @@
 
 {% block body %}
     <h1>Mes courses importées</h1>
-    <ul>
-        {% for race in races %}
-            <li>
-                <a href="{{ url('app.my_races.show', {id: race.id}) }}">{{ race.name }}</a>
-                — {{ (race.distance / 1000)|number_format(1, ',', ' ') }} km
-            </li>
-        {% else %}
-            <li>Aucune course importée. <a href="{{ url('app.catalog.event.list') }}">Ouvrir le catalogue</a>.</li>
+    <nav aria-label="Filtrer par période">
+        {% for value, label in {'upcoming': 'À venir', 'past': 'Passées', 'all': 'Toutes'} %}
+            {% set count = value == 'upcoming' ? result.upcomingCount : (value == 'past' ? result.pastCount : result.totalCount) %}
+            <a href="{{ url('app.my_races.list', {filter: value, q: search, sort: sort}) }}"{% if filter == value %} aria-current="page"{% endif %}>
+                {% if filter == value %}<strong>{% endif %}{{ label }} ({{ count }}){% if filter == value %}</strong>{% endif %}
+            </a>
         {% endfor %}
-    </ul>
+    </nav>
+    <form method="get" action="{{ url('app.my_races.list') }}">
+        <input type="hidden" name="filter" value="{{ filter }}">
+        <input type="search" name="q" value="{{ search }}" placeholder="Rechercher une course" aria-label="Rechercher une course">
+        <label for="sort">Trier par</label>
+        <select id="sort" name="sort">
+            {% for value, label in {'date_asc': 'Date (croissante)', 'date_desc': 'Date (décroissante)', 'name_asc': 'Nom (A → Z)', 'name_desc': 'Nom (Z → A)'} %}
+                <option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Appliquer</button>
+        <a href="{{ url('app.my_races.list') }}">Réinitialiser</a>
+    </form>
+    <p>{{ result.races|length }} {{ result.races|length > 1 ? 'courses' : 'course' }}</p>
+    {% if result.races is not empty %}
+        <ul>
+            {% for race in result.races %}
+                <li>
+                    <a href="{{ url('app.my_races.show', {id: race.id}) }}">{{ race.name }}</a>
+                    — {{ race.startDateTime|date('d/m/Y') }}
+                    — {{ (race.distance / 1000)|number_format(1, ',', ' ') }} km
+                    — Plan nutrition : {% if race.nutritionPlanValidated is null %}Aucun plan{% elseif race.nutritionPlanValidated %}Validé{% else %}À valider{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% elseif result.totalCount == 0 %}
+        <p>Aucune course importée. <a href="{{ url('app.catalog.event.list') }}">Ouvrir le catalogue</a>.</p>
+    {% else %}
+        <p>Aucune course ne correspond aux critères. <a href="{{ url('app.my_races.list') }}">Réinitialiser les filtres</a>.</p>
+    {% endif %}
 {% endblock %}
