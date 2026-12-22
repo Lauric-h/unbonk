@@ -24,7 +24,7 @@
         <button type="submit">Appliquer</button>
         <a href="{{ url('app.my_races.list') }}">Réinitialiser</a>
     </form>
-    <p>{{ result.races|length }} {{ result.races|length > 1 ? 'courses' : 'course' }}</p>
+    <p>{{ result.pagination.total }} {{ result.pagination.total > 1 ? 'courses' : 'course' }}</p>
     {% if result.races is not empty %}
         <ul>
             {% for race in result.races %}
@@ -41,4 +41,5 @@
     {% else %}
         <p>Aucune course ne correspond aux critères. <a href="{{ url('app.my_races.list') }}">Réinitialiser les filtres</a>.</p>
     {% endif %}
+    {% include '_pagination.html.twig' with {pagination: result.pagination, route: 'app.my_races.list', routeParams: {filter: filter, q: search, sort: sort}} only %}
 {% endblock %}

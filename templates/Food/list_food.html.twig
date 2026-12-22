@@ -15,4 +15,5 @@
             <li>Aucun aliment.</li>
         {% endfor %}
     </ul>
+    {% include '_pagination.html.twig' with {pagination: list.pagination, route: 'app.food.list', routeParams: {}} only %}
 {% endblock %}

@@ -14,6 +14,7 @@ final readonly class ListFoodQuery implements QueryInterface
         public ?string $name = null,
         #[Assert\Choice(callback: [IngestionType::class, 'cases'])]
         public ?IngestionType $ingestionType = null,
+        public ?int $page = null,
     ) {
     }
 }

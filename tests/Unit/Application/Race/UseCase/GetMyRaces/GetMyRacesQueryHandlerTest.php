@@ -10,6 +10,7 @@ use App\Application\Race\UseCase\GetMyRaces\RacePeriodFilter;
 use App\Application\Race\UseCase\GetMyRaces\RaceSort;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\MyRacesListReadModel;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\RunnerRaceSummaryReadModel;
+use App\Application\Shared\Pagination;
 use App\Domain\NutritionPlan\Entity\NutritionPlan;
 use App\Domain\NutritionPlan\Repository\NutritionPlanRepositoryInterface;
 use App\Domain\Race\Entity\Checkpoint;
@@ -87,7 +88,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
 
     public function testControllerFallsBackForArrayQueryParameters(): void
     {
-        $result = new MyRacesListReadModel([], 0, 0, 0);
+        $result = new MyRacesListReadModel([], 0, 0, 0, new Pagination(0));
         $bus = $this->createMock(QueryBus::class);
         $bus->expects(self::once())->method('query')->with(self::callback(static fn (GetMyRacesQuery $query): bool =>
             'runner-id' === $query->runnerId
@@ -113,6 +114,51 @@ final class GetMyRacesQueryHandlerTest extends TestCase
         );
 
         self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testPagesKeepGlobalAndMatchingCountsAndOnlyLoadDisplayedPlans(): void
+    {
+        $races = [];
+        for ($i = 0; $i < 52; ++$i) {
+            $races[] = $this->race(sprintf('race-%02d', $i), sprintf('Match %02d', $i), '2026-06-02');
+        }
+        $races[] = $this->race('past', 'Other', '2026-05-01');
+        $repository = $this->createStub(RunnerRaceRepositoryInterface::class);
+        $repository->method('findByRunnerId')->willReturn($races);
+        $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
+        $plans->expects(self::exactly(52))->method('findByRunnerRaceId')->willReturn(null);
+        $handler = new GetMyRacesQueryHandler($repository, $plans);
+
+        $first = $handler(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, 'match', now: $this->now(), page: 1));
+        $second = $handler(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, 'match', now: $this->now(), page: 2));
+        self::assertCount(50, $first->races);
+        self::assertSame(['race-50', 'race-51'], $this->ids($second));
+        foreach ([$first, $second] as $result) {
+            self::assertSame(52, $result->upcomingCount);
+            self::assertSame(1, $result->pastCount);
+            self::assertSame(53, $result->totalCount);
+            self::assertSame(52, $result->pagination->total);
+            self::assertSame(2, $result->pagination->totalPages);
+        }
+        self::assertSame(1, $first->pagination->page);
+        self::assertSame(2, $second->pagination->page);
+    }
+
+    public function testEqualRacesHaveStablePageBoundaries(): void
+    {
+        $races = [];
+        for ($i = 50; $i >= 0; --$i) {
+            $races[] = $this->race(sprintf('race-%02d', $i), 'Same', '2026-06-02');
+        }
+        $repository = $this->createStub(RunnerRaceRepositoryInterface::class);
+        $repository->method('findByRunnerId')->willReturn($races);
+        $plans = $this->createStub(NutritionPlanRepositoryInterface::class);
+        $handler = new GetMyRacesQueryHandler($repository, $plans);
+
+        foreach (RaceSort::cases() as $sort) {
+            $result = $handler(new GetMyRacesQuery('runner-id', sort: $sort, now: $this->now(), page: 2));
+            self::assertSame(['race-50'], $this->ids($result));
+        }
     }
 
     public function testNutritionPlanStatuses(): void

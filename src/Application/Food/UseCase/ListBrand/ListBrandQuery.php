@@ -6,7 +6,7 @@ use App\Domain\Shared\Bus\QueryInterface;
 
 final class ListBrandQuery implements QueryInterface
 {
-    public function __construct()
+    public function __construct(public ?int $page = null)
     {
     }
 }

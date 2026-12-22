@@ -12,4 +12,5 @@
             <li>Aucune marque.</li>
         {% endfor %}
     </ul>
+    {% include '_pagination.html.twig' with {pagination: list.pagination, route: 'app.brand.list', routeParams: {}} only %}
 {% endblock %}

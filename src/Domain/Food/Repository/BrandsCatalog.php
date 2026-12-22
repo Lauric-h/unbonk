@@ -15,7 +15,9 @@ interface BrandsCatalog
     /**
      * @return Brand[]
      */
-    public function getAll(): array;
+    public function getAll(?int $limit = null, int $offset = 0): array;
+
+    public function countAll(): int;
 
     public function exists(string $name): bool;
 }

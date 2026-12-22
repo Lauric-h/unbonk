@@ -1,0 +1,12 @@
+{% set routeParams = app.request.query.all|merge(routeParams) %}
+{% if pagination.totalPages > 1 %}
+    <nav aria-label="Pagination">
+        {% if pagination.page > 1 %}
+            <a href="{{ url(route, routeParams|merge({page: pagination.page - 1})) }}">Précédent</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} / {{ pagination.totalPages }}</span>
+        {% if pagination.page < pagination.totalPages %}
+            <a href="{{ url(route, routeParams|merge({page: pagination.page + 1})) }}">Suivant</a>
+        {% endif %}
+    </nav>
+{% endif %}

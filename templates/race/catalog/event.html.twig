@@ -7,7 +7,7 @@
     <p>{{ event.location }} — {{ event.date|date('d/m/Y') }}</p>
 
     <ul>
-        {% for race in event.races %}
+        {% for race in races %}
             <li>
                 <strong>{{ race.name }}</strong>
                 — {{ (race.distanceInMeters / 1000)|number_format(1, ',', ' ') }} km
@@ -20,4 +20,5 @@
             <li>Aucune course disponible.</li>
         {% endfor %}
     </ul>
+    {% include '_pagination.html.twig' with {pagination: pagination, route: 'app.catalog.event.races', routeParams: {eventId: event.id}} only %}
 {% endblock %}

@@ -16,5 +16,7 @@ interface FoodsCatalog
     /**
      * @return Food[]
      */
-    public function getAll(?string $brandId, ?string $name, ?IngestionType $ingestionType): array;
+    public function getAll(?string $brandId, ?string $name, ?IngestionType $ingestionType, ?int $limit = null, int $offset = 0): array;
+
+    public function count(?string $brandId, ?string $name, ?IngestionType $ingestionType): int;
 }

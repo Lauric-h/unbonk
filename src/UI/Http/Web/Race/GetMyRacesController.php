@@ -6,6 +6,7 @@ use App\Application\Race\UseCase\GetMyRaces\GetMyRacesQuery;
 use App\Application\Race\UseCase\GetMyRaces\RacePeriodFilter;
 use App\Application\Race\UseCase\GetMyRaces\RaceSort;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\MyRacesListReadModel;
+use App\Application\Shared\Pagination;
 use App\Infrastructure\Shared\Bus\QueryBus;
 use App\Infrastructure\User\Security\UserAdapter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,7 +33,7 @@ final class GetMyRacesController extends AbstractController
         $sort = RaceSort::tryFrom(is_string($params['sort'] ?? null) ? $params['sort'] : '') ?? RaceSort::DateAsc;
 
         /** @var MyRacesListReadModel $result */
-        $result = $this->queryBus->query(new GetMyRacesQuery($user->getUser()->id, $filter, $search, $sort));
+        $result = $this->queryBus->query(new GetMyRacesQuery($user->getUser()->id, $filter, $search, $sort, page: Pagination::normalizePage($params['page'] ?? 1)));
 
         return $this->render('race/my_races_list.html.twig', [
             'result' => $result,

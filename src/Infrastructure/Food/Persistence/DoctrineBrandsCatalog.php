@@ -44,11 +44,20 @@ class DoctrineBrandsCatalog extends ServiceEntityRepository implements BrandsCat
         $this->getEntityManager()->remove($brand);
     }
 
-    public function getAll(): array
+    public function getAll(?int $limit = null, int $offset = 0): array
     {
-        return $this->getEntityManager()
-            ->createQuery('SELECT b FROM App\Domain\Food\Entity\Brand b')
-            ->getResult();
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('b')->from(Brand::class, 'b')
+            ->orderBy('b.name', 'ASC')->addOrderBy('b.id', 'ASC')
+            ->setMaxResults($limit)->setFirstResult($offset)
+            ->getQuery()->getResult();
+    }
+
+    public function countAll(): int
+    {
+        return (int) $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(b.id)')->from(Brand::class, 'b')
+            ->getQuery()->getSingleScalarResult();
     }
 
     public function exists(string $name): bool

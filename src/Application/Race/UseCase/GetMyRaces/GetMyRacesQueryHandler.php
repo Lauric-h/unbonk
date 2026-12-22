@@ -4,6 +4,7 @@ namespace App\Application\Race\UseCase\GetMyRaces;
 
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\MyRacesListReadModel;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\RunnerRaceSummaryReadModel;
+use App\Application\Shared\Pagination;
 use App\Domain\NutritionPlan\Repository\NutritionPlanRepositoryInterface;
 use App\Domain\Race\Entity\RunnerRace;
 use App\Domain\Race\Repository\RunnerRaceRepositoryInterface;
@@ -32,12 +33,15 @@ final readonly class GetMyRacesQueryHandler implements QueryHandlerInterface
             RacePeriodFilter::All => true,
         }) && ('' === $search || false !== mb_stripos($race->getName(), $search)));
 
-        usort($races, static fn (RunnerRace $a, RunnerRace $b): int => match ($query->sort) {
+        usort($races, static fn (RunnerRace $a, RunnerRace $b): int => (match ($query->sort) {
             RaceSort::DateAsc => $a->getStartDateTime() <=> $b->getStartDateTime() ?: mb_strtolower($a->getName()) <=> mb_strtolower($b->getName()),
             RaceSort::DateDesc => $b->getStartDateTime() <=> $a->getStartDateTime() ?: mb_strtolower($a->getName()) <=> mb_strtolower($b->getName()),
             RaceSort::NameAsc => mb_strtolower($a->getName()) <=> mb_strtolower($b->getName()) ?: $a->getStartDateTime() <=> $b->getStartDateTime(),
             RaceSort::NameDesc => mb_strtolower($b->getName()) <=> mb_strtolower($a->getName()) ?: $a->getStartDateTime() <=> $b->getStartDateTime(),
-        });
+        }) ?: $a->getId() <=> $b->getId());
+
+        $pagination = new Pagination(count($races), $query->page);
+        $races = array_slice($races, $pagination->offset, Pagination::PAGE_SIZE);
 
         return new MyRacesListReadModel(
             races: array_map(
@@ -56,6 +60,7 @@ final readonly class GetMyRacesQueryHandler implements QueryHandlerInterface
             upcomingCount: $upcomingCount,
             pastCount: $totalCount - $upcomingCount,
             totalCount: $totalCount,
+            pagination: $pagination,
         );
     }
 }

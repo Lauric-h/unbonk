@@ -14,6 +14,20 @@ use PHPUnit\Framework\TestCase;
 
 final class ListBrandQueryHandlerTest extends TestCase
 {
+    public function testPaginatedBrands(): void
+    {
+        $repository = $this->createMock(BrandsCatalog::class);
+        $repository->expects(self::once())->method('countAll')->willReturn(101);
+        $repository->expects(self::once())->method('getAll')->with(50, 50)->willReturn([]);
+
+        $result = (new ListBrandQueryHandler($repository))(new ListBrandQuery(2));
+        self::assertNotNull($result->pagination);
+        self::assertSame(101, $result->pagination->total);
+        self::assertSame(2, $result->pagination->page);
+        self::assertSame(3, $result->pagination->totalPages);
+        self::assertSame(50, $result->pagination->offset);
+    }
+
     public function testListBrand(): void
     {
         $repository = $this->createMock(BrandsCatalog::class);
@@ -26,7 +40,9 @@ final class ListBrandQueryHandlerTest extends TestCase
 
         $repository->expects($this->once())
             ->method('getAll')
+            ->with(null, 0)
             ->willReturn($brands);
+        $repository->expects($this->never())->method('countAll');
 
         $expected = new ListBrandReadModel([]);
         for ($i = 0; $i < 5; ++$i) {

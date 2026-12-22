@@ -12,6 +12,7 @@ final readonly class GetMyRacesQuery implements QueryInterface
         public string $search = '',
         public RaceSort $sort = RaceSort::DateAsc,
         public ?\DateTimeImmutable $now = null,
+        public int $page = 1,
     ) {
     }
 }

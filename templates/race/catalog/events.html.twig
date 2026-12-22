@@ -15,4 +15,5 @@
             <li>Aucun événement disponible.</li>
         {% endfor %}
     </ul>
+    {% include '_pagination.html.twig' with {pagination: pagination, route: 'app.catalog.event.list', routeParams: {}} only %}
 {% endblock %}

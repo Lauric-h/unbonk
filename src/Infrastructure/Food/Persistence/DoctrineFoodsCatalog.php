@@ -9,6 +9,7 @@ use App\Domain\Food\Repository\FoodsCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\ORMInvalidArgumentException;
+use Doctrine\ORM\QueryBuilder;
 
 class DoctrineFoodsCatalog implements FoodsCatalog
 {
@@ -47,12 +48,26 @@ class DoctrineFoodsCatalog implements FoodsCatalog
     /**
      * @return Food[]
      */
-    public function getAll(?string $brandId, ?string $name, ?IngestionType $ingestionType): array
+    public function getAll(?string $brandId, ?string $name, ?IngestionType $ingestionType, ?int $limit = null, int $offset = 0): array
     {
-        $qb = $this->entityManager
-            ->createQueryBuilder()
+        return $this->filteredQuery($brandId, $name, $ingestionType)
             ->select('f')
-            ->from(Food::class, 'f');
+            ->orderBy('f.name', 'ASC')
+            ->addOrderBy('f.id', 'ASC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()->getResult();
+    }
+
+    public function count(?string $brandId, ?string $name, ?IngestionType $ingestionType): int
+    {
+        return (int) $this->filteredQuery($brandId, $name, $ingestionType)
+            ->select('COUNT(f.id)')->getQuery()->getSingleScalarResult();
+    }
+
+    private function filteredQuery(?string $brandId, ?string $name, ?IngestionType $ingestionType): QueryBuilder
+    {
+        $qb = $this->entityManager->createQueryBuilder()->from(Food::class, 'f');
 
         if (null !== $brandId) {
             $qb->join('f.brand', 'b')
@@ -70,6 +85,6 @@ class DoctrineFoodsCatalog implements FoodsCatalog
             ->setParameter('ingestionType', $ingestionType);
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 }
