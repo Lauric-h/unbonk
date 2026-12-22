@@ -17,7 +17,7 @@ class Checkpoint
         private readonly int $distanceFromStart,
         private readonly int $ascentFromStart,
         private readonly int $descentFromStart,
-        private readonly Cutoff $cutoff,
+        private readonly ?Cutoff $cutoff,
         private readonly bool $assistanceAllowed,
         private readonly CheckpointType $type,
     ) {
@@ -63,7 +63,7 @@ class Checkpoint
         return $this->descentFromStart;
     }
 
-    public function getCutoff(): Cutoff
+    public function getCutoff(): ?Cutoff
     {
         return $this->cutoff;
     }

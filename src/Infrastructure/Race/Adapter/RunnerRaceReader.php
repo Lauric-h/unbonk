@@ -62,7 +62,7 @@ final readonly class RunnerRaceReader implements RunnerRaceReaderInterface
             location: $checkpoint->getLocation(),
             distanceFromStart: $checkpoint->getDistanceFromStart(),
             assistanceAllowed: $checkpoint->isAssistanceAllowed(),
-            cutoffAt: $checkpoint->getCutoff()->absoluteDateTime($raceStart),
+            cutoffAt: $checkpoint->getCutoff()?->absoluteDateTime($raceStart),
         );
     }
 

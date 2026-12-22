@@ -15,7 +15,7 @@ final class SegmentNutritionPlanReadModel
         public int                 $distanceInMeters,
         public int                 $ascent,
         public int                 $descent,
-        public \DateTimeImmutable $cutoffAt,
+        public ?\DateTimeImmutable $cutoffAt,
         public ?int                $targetCarbsInGrams,
         public int                 $totalCarbsInGrams,
         public array               $nutritionItems,

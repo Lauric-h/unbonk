@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "data": {
+    "id": 7,
+    "event_id": 42,
+    "name": "Trail 80K",
+    "slug": "trail-80k",
+    "date": "2026-09-12T06:30:00+02:00",
+    "length": 80.5,
+    "ascent": 4200,
+    "descent": 4100,
+    "max_duration_hours": 16.5,
+    "url": "https://example.test/trail-80k",
+    "start_location": {
+      "city": "Chamonix",
+      "country": "France"
+    },
+    "finish_location": {
+      "city": "Annecy",
+      "country": "France"
+    },
+    "aid_stations": [
+      {
+        "id": 101,
+        "race_id": 7,
+        "name": "Refuge des Fonts",
+        "location": "Les Houches, France",
+        "distance_from_start": 20.25,
+        "ascent_from_start": 1300,
+        "descent_from_start": 700,
+        "cutoff_time_in_hour": 4.5,
+        "assistance_allowed": true
+      }
+    ]
+  },
+  "error": null
+}

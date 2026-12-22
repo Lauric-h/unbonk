@@ -59,7 +59,7 @@ class Segment
         return $this->toCheckpoint->getDescentFromStart() - $this->fromCheckpoint->getDescentFromStart();
     }
 
-    public function cutoff(): Cutoff
+    public function cutoff(): ?Cutoff
     {
         return $this->toCheckpoint->getCutoff();
     }

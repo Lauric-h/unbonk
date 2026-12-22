@@ -53,9 +53,6 @@ final readonly class CheckpointFactory
     private function createFinish(CatalogRaceReadModel $catalogRaceReadModel): Checkpoint
     {
         $maxDurationInMinutes = $catalogRaceReadModel->maxDurationInMinutes;
-        if (null === $maxDurationInMinutes) {
-            throw new \DomainException('Race finish cutoff is required.');
-        }
 
         return new Checkpoint(
             id: $this->idGenerator->generate(),
@@ -64,7 +61,7 @@ final readonly class CheckpointFactory
             distanceFromStart: $catalogRaceReadModel->distanceInMeters,
             ascentFromStart: $catalogRaceReadModel->ascent,
             descentFromStart: $catalogRaceReadModel->descent,
-            cutoff: new Cutoff($maxDurationInMinutes),
+            cutoff: null === $maxDurationInMinutes ? null : new Cutoff($maxDurationInMinutes),
             assistanceAllowed: true,
             type: CheckpointType::Finish,
         );
@@ -73,9 +70,6 @@ final readonly class CheckpointFactory
     private function createIntermediate(CatalogAidStationReadModel $catalogAidStationReadModel): Checkpoint
     {
         $cutoffOffsetInMinutes = $catalogAidStationReadModel->cutoffOffsetInMinutes;
-        if (null === $cutoffOffsetInMinutes) {
-            throw new \DomainException('Aid station cutoff is required.');
-        }
 
         return new Checkpoint(
             id: $this->idGenerator->generate(),
@@ -84,7 +78,7 @@ final readonly class CheckpointFactory
             distanceFromStart: $catalogAidStationReadModel->distanceFromStartInMeters,
             ascentFromStart: $catalogAidStationReadModel->ascentFromStart,
             descentFromStart: $catalogAidStationReadModel->descentFromStart,
-            cutoff: new Cutoff($cutoffOffsetInMinutes),
+            cutoff: null === $cutoffOffsetInMinutes ? null : new Cutoff($cutoffOffsetInMinutes),
             assistanceAllowed: $catalogAidStationReadModel->assistanceAllowed,
             type: CheckpointType::Intermediate,
         );
