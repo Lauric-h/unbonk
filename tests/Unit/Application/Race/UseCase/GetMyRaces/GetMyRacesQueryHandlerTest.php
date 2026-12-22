@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Application\Race\UseCase\GetMyRaces;
 use App\Application\Race\UseCase\GetMyRaces\GetMyRacesQuery;
 use App\Application\Race\UseCase\GetMyRaces\GetMyRacesQueryHandler;
 use App\Application\Race\UseCase\GetMyRaces\RacePeriodFilter;
+use App\Application\Race\UseCase\GetMyRaces\RacePlanFilter;
 use App\Application\Race\UseCase\GetMyRaces\RaceSort;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\MyRacesListReadModel;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\RunnerRaceSummaryReadModel;
@@ -95,6 +96,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
             && RacePeriodFilter::Upcoming === $query->filter
             && '' === $query->search
             && RaceSort::DateAsc === $query->sort
+            && RacePlanFilter::All === $query->planFilter
         ))->willReturn($result);
         $twig = $this->createMock(Environment::class);
         $twig->expects(self::once())->method('render')->with('race/my_races_list.html.twig', [
@@ -102,6 +104,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
             'filter' => 'upcoming',
             'search' => '',
             'sort' => 'date_asc',
+            'planFilter' => 'all',
         ])->willReturn('');
         $container = new Container();
         $container->set('twig', $twig);

@@ -1,0 +1,17 @@
+{
+  "name": "unbonk-frontend",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:htmx && npm run build:css",
+    "build:css": "tailwindcss -i ./assets/styles/app.css -o ./public/build/app.css --minify",
+    "build:htmx": "node ./scripts/copy-htmx.mjs",
+    "watch": "npm run build:htmx && tailwindcss -i ./assets/styles/app.css -o ./public/build/app.css --watch"
+  },
+  "dependencies": {
+    "htmx.org": "^2.0.11"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

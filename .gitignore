@@ -22,3 +22,6 @@
 /.serena
 
 .DS_STORE
+
+/node_modules/
+/public/build/

@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap');
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source "../../templates";
+
+@theme {
+    --font-sans: 'Manrope', sans-serif;
+}
+
+body:has(.race-app) { margin: 0; min-width: 0; }
+:where(.race-app, .race-app *, .race-app *::before, .race-app *::after) { box-sizing: border-box; }
+:where(.race-app a) { color: inherit; text-decoration: none; }
+:where(.race-app h1, .race-app h2, .race-app h3, .race-app p, .race-app dl, .race-app dd, .race-app dt) { margin: 0; }
+:where(.race-app button, .race-app input, .race-app select) { color: inherit; font: inherit; }
+.race-app :focus-visible { outline: 2px solid #6B93FF; outline-offset: 3px; }
+.race-app button, .race-app select { cursor: pointer; }
+.race-app summary::-webkit-details-marker { display: none; }
+.race-app summary::marker { content: ''; }
+
+@keyframes landscape {
+    from { transform: scale(1); }
+    to { transform: scale(1.09); }
+}

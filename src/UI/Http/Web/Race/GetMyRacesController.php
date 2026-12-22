@@ -4,6 +4,7 @@ namespace App\UI\Http\Web\Race;
 
 use App\Application\Race\UseCase\GetMyRaces\GetMyRacesQuery;
 use App\Application\Race\UseCase\GetMyRaces\RacePeriodFilter;
+use App\Application\Race\UseCase\GetMyRaces\RacePlanFilter;
 use App\Application\Race\UseCase\GetMyRaces\RaceSort;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\MyRacesListReadModel;
 use App\Application\Shared\Pagination;
@@ -31,15 +32,30 @@ final class GetMyRacesController extends AbstractController
         $filter = RacePeriodFilter::tryFrom(is_string($params['filter'] ?? null) ? $params['filter'] : '') ?? RacePeriodFilter::Upcoming;
         $search = trim(is_string($params['q'] ?? null) ? $params['q'] : '');
         $sort = RaceSort::tryFrom(is_string($params['sort'] ?? null) ? $params['sort'] : '') ?? RaceSort::DateAsc;
+        $planFilter = RacePlanFilter::tryFrom(is_string($params['plan'] ?? null) ? $params['plan'] : '') ?? RacePlanFilter::All;
 
         /** @var MyRacesListReadModel $result */
-        $result = $this->queryBus->query(new GetMyRacesQuery($user->getUser()->id, $filter, $search, $sort, page: Pagination::normalizePage($params['page'] ?? 1)));
+        $result = $this->queryBus->query(new GetMyRacesQuery(
+            runnerId: $user->getUser()->id,
+            filter: $filter,
+            search: $search,
+            sort: $sort,
+            page: Pagination::normalizePage($params['page'] ?? 1),
+            planFilter: $planFilter,
+        ));
 
-        return $this->render('race/my_races_list.html.twig', [
+        $template = 'true' === $request->headers->get('HX-Request')
+            ? 'race/_my_races_list_panel.html.twig'
+            : 'race/my_races_list.html.twig';
+        $response = $this->render($template, [
             'result' => $result,
             'filter' => $filter->value,
             'search' => $search,
             'sort' => $sort->value,
+            'planFilter' => $planFilter->value,
         ]);
+        $response->setVary('HX-Request', false);
+
+        return $response;
     }
 }

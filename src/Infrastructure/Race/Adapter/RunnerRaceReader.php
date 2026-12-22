@@ -75,6 +75,7 @@ final readonly class RunnerRaceReader implements RunnerRaceReaderInterface
                 id: $runnerRace->getId(),
                 name: $runnerRace->getName(),
                 eventName: $runnerRace->getEventName(),
+                location: $runnerRace->getLocation(),
                 startDateTime: $runnerRace->getStartDateTime(),
                 distance: $runnerRace->getDistance(),
                 ascent: $runnerRace->getAscent(),

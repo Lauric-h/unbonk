@@ -8,6 +8,7 @@ final readonly class RunnerRaceSummaryReadModel
         public string $id,
         public string $name,
         public string $eventName,
+        public string $location,
         public \DateTimeImmutable $startDateTime,
         public int $distance,
         public int $ascent,

@@ -13,6 +13,7 @@ final readonly class GetMyRacesQuery implements QueryInterface
         public RaceSort $sort = RaceSort::DateAsc,
         public ?\DateTimeImmutable $now = null,
         public int $page = 1,
+        public RacePlanFilter $planFilter = RacePlanFilter::All,
     ) {
     }
 }

@@ -15,6 +15,7 @@ final readonly class MyRacesListReadModel
         public int $pastCount,
         public int $totalCount,
         public Pagination $pagination,
+        public ?RunnerRaceSummaryReadModel $nextRace = null,
     ) {
     }
 }
