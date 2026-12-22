@@ -1,65 +1,97 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ nutrition_plan.name }}{% endblock %}
+{% block title %}{{ nutrition_plan is defined ? nutrition_plan.name|default(nutrition_plan.raceName) : race.name }} · Unbonk{% endblock %}
+{% block navigation %}{% endblock %}
 
 {% block body %}
-    <h1>{{ nutrition_plan.name }}</h1>
-    <p>{{ nutrition_plan.eventName }} — {{ nutrition_plan.raceName }}</p>
-    <ul>
-        <li>Date : {{ nutrition_plan.raceStartDateTime|date('d/m/Y H:i') }}</li>
-        <li>Lieu : {{ nutrition_plan.location }}</li>
-        <li>Distance : {{ (nutrition_plan.distance / 1000)|number_format(1, ',', ' ') }} km</li>
-        <li>D+ : {{ nutrition_plan.ascent }} m</li>
-        <li>D- : {{ nutrition_plan.descent }} m</li>
-    </ul>
-    <p>Total : <strong>{{ nutrition_plan.totalCarbsInGrams }} g de glucides</strong></p>
-    <p>Statut : {{ nutrition_plan.validated ? 'Validé' : 'À valider' }}</p>
-    {% if not nutrition_plan.validated %}
-        <form action="{{ url('app.nutrition_plan.validate', {nutritionPlanId: nutrition_plan.id}) }}" method="post">
-            <input type="hidden" name="_token" value="{{ csrf_token('nutrition_plan_validate_' ~ nutrition_plan.id) }}">
-            <button type="submit">Valider le plan</button>
-        </form>
-    {% endif %}
-    <ol>
-        {% for segment in nutrition_plan.segmentPlans %}
-            <li>
-                <strong>{{ segment.fromCheckpointName }} → {{ segment.toCheckpointName }}</strong>
-                — {{ (segment.distanceInMeters / 1000)|number_format(1, ',', ' ') }} km
-                — D+ {{ segment.ascent }} m / D- {{ segment.descent }} m
-                — {{ segment.totalCarbsInGrams }} g
-                {% if segment.cutoffAt is not null %}
-                    — Cutoff : {{ segment.cutoffAt|date('d/m/Y H:i') }}
-                {% endif %}
+    <svg aria-hidden="true" class="hidden">
+        <symbol id="icon-compass" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4 5-2 6-6 2 2-6 6-2Z" /></symbol>
+        <symbol id="icon-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0Z" /></symbol>
+        <symbol id="icon-plan" viewBox="0 0 24 24"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9zM9 11h6m-6 4h6" /></symbol>
+        <symbol id="icon-food" viewBox="0 0 24 24"><path d="M12 8c-1-3-5-4-7-1-3 3 0 13 4 13 2 0 2-1 3-1s1 1 3 1c4 0 7-10 4-13-2-3-6-2-7 1Zm0-1c0-3 2-5 5-5" /></symbol>
+        <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M3 4h9l9 9-8 8-10-9V4Zm5 4h.01" /></symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></symbol>
+        <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Zm-8 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24"><path d="M5 5h14v15H5zM8 3v4m8-4v4M5 10h14" /></symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></symbol>
+        <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" /></symbol>
+        <symbol id="icon-external" viewBox="0 0 24 24"><path d="M8 16 17 7M8 7h9v9" /></symbol>
+    </svg>
+    {% set navigation = [
+        {route: 'app.catalog.event.list', label: 'Catalogue de courses', short: 'Catalogue', icon: 'compass'},
+        {route: 'app.my_races.list', label: 'Mes courses', short: 'Courses', icon: 'flag'},
+        {route: 'app.nutrition_plan.list', label: 'Plans nutrition', short: 'Nutrition', icon: 'plan'},
+        {route: 'app.food.list', label: 'Aliments', short: 'Aliments', icon: 'food'},
+        {route: 'app.brand.list', label: 'Marques', short: 'Marques', icon: 'tag'}
+    ] %}
 
-                <ul>
-                    {% for item in segment.nutritionItems %}
-                        <li>{{ item.name }} × {{ item.quantity }} — {{ item.totalCarbsInGrams }} g</li>
+    <div class="race-app relative isolate min-h-dvh bg-[#121a24] font-sans text-white">
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+            <div class="absolute -inset-2 motion-safe:animate-[landscape_50s_ease-in-out_infinite_alternate]">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG/1920px-Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" alt="" class="size-full object-cover object-[62%_center]">
+            </div>
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,13,20,.35),rgba(8,13,20,.20)_35%,rgba(8,13,20,.35))]"></div>
+        </div>
+
+        <div class="mx-auto min-h-dvh w-full max-w-[1600px] px-4 py-3 sm:px-8 sm:py-6">
+            <header class="mx-2 flex min-h-11 items-center justify-between gap-3 sm:mx-6">
+                <div class="flex items-center gap-2"><span class="text-[17px] font-semibold">Unbonk</span><span class="hidden h-4 border-l border-white/40 sm:block"></span><span class="hidden text-sm md:inline">Carnet de trail</span></div>
+                <span class="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-xs font-semibold">Plan de nutrition</span>
+            </header>
+            <div class="mx-2 mt-3 grid grid-cols-1 items-start gap-x-6 sm:mx-6 sm:grid-cols-[68px_minmax(0,1fr)] lg:gap-x-9">
+                <aside class="sticky top-3 hidden h-fit w-[68px] flex-col items-center gap-5 rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] py-3 backdrop-blur-[20px] sm:mt-2 sm:flex" aria-label="Espace Unbonk">
+                    <nav aria-label="Navigation principale" class="grid gap-2">
+                        {% for link in navigation %}
+                            <a href="{{ url(link.route) }}" aria-label="{{ link.label }}" title="{{ link.label }}" {% if link.route == 'app.nutrition_plan.list' %}aria-current="page"{% endif %} class="grid size-11 place-items-center rounded-full {{ link.route == 'app.nutrition_plan.list' ? 'bg-[#6B93FF] text-black' : 'hover:bg-white/10' }}"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-{{ link.icon }}"></use></svg></a>
+                        {% endfor %}
+                    </nav>
+                    <div class="w-6 border-t border-white/30"></div>
+                    <a href="{{ url('_logout_main') }}" aria-label="Déconnexion" title="Déconnexion" class="grid size-11 place-items-center rounded-full hover:bg-white/10"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-user"></use></svg></a>
+                </aside>
+
+                <main class="min-w-0 pb-28 sm:pb-8">
+                    <a href="{{ url('app.my_races.list') }}" class="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 text-sm font-medium backdrop-blur-xl hover:bg-black/60"><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-left"></use></svg>Mes courses</a>
+
+                    {% set raceInfo = nutrition_plan is defined ? {eventName: nutrition_plan.eventName, name: nutrition_plan.raceName, startDateTime: nutrition_plan.raceStartDateTime, location: nutrition_plan.location, distance: nutrition_plan.distance, ascent: nutrition_plan.ascent, descent: nutrition_plan.descent} : race %}
+                    <section aria-labelledby="race-title" class="rounded-[28px] border border-white/20 bg-[#101820]/60 p-5 shadow-xl backdrop-blur-[20px] sm:p-8">
+                        <div class="flex flex-wrap items-start justify-between gap-4">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold uppercase tracking-[.18em] text-[#aac1ff]">{{ raceInfo.eventName }}</p>
+                                <h1 id="race-title" class="mt-2 break-words text-3xl font-semibold tracking-tight sm:text-4xl">{{ raceInfo.name }}</h1>
+                                <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+                                    <span class="inline-flex items-center gap-2"><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-calendar"></use></svg>{{ raceInfo.startDateTime|date('d/m/Y à H:i') }}</span>
+                                    <span class="inline-flex items-center gap-2"><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-pin"></use></svg>{{ raceInfo.location }}</span>
+                                </div>
+                            </div>
+                            {% if nutrition_plan is defined %}<span class="rounded-full border px-3 py-1.5 text-xs font-semibold {{ nutrition_plan.validated ? 'border-emerald-300/30 bg-emerald-400/15 text-emerald-200' : 'border-amber-300/30 bg-amber-400/15 text-amber-200' }}">{{ nutrition_plan.validated ? 'Plan validé' : 'Plan à valider' }}</span>{% endif %}
+                        </div>
+                        <dl class="mt-7 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/15 pt-5 sm:flex sm:flex-wrap sm:justify-start sm:gap-x-8">
+                            <div><dt class="text-xs text-white/60">Distance</dt><dd class="mt-1 text-lg font-semibold sm:text-2xl">{{ (raceInfo.distance / 1000)|number_format(1, ',', ' ') }} <span class="text-sm font-normal text-white/70">km</span></dd></div>
+                            <div><dt class="text-xs text-white/60">Dénivelé positif</dt><dd class="mt-1 text-lg font-semibold sm:text-2xl">{{ raceInfo.ascent }} <span class="text-sm font-normal text-white/70">m D+</span></dd></div>
+                            <div><dt class="text-xs text-white/60">Dénivelé négatif</dt><dd class="mt-1 text-lg font-semibold sm:text-2xl">{{ raceInfo.descent }} <span class="text-sm font-normal text-white/70">m D−</span></dd></div>
+                        </dl>
+                    </section>
+
+                    {% if nutrition_plan is defined %}
+                        <div id="nutrition-plan-shell" hx-on::response-error="const message = this.querySelector('[data-mutation-error]'); message.hidden = false; message.textContent = 'Modification impossible. Actualisez la page puis réessayez.';" hx-on::before-request="this.dataset.scrollY = window.scrollY" hx-on::after-swap="window.scrollTo(0, Number(this.dataset.scrollY || 0)); if (document.activeElement === document.body) document.getElementById('plan-title')?.focus({preventScroll: true})">
+                            <p data-mutation-error role="alert" hidden class="mb-4 rounded-xl border border-red-300/30 bg-red-950/80 p-3 text-sm text-red-100"></p>
+                            <div id="nutrition-plan-content">
+                                {% include 'nutrition_plan/_plan_content.html.twig' %}
+                            </div>
+                        </div>
                     {% else %}
-                        <li>Aucun aliment ajouté.</li>
-                    {% endfor %}
-                </ul>
-
-                {% if foods.foods is not empty %}
-                    <form action="{{ url('app.nutrition_plan.item.add', {nutritionPlanId: nutrition_plan.id, segmentId: segment.segmentId}) }}" method="post">
-                        <input type="hidden" name="_token" value="{{ csrf_token('nutrition_plan_add_item_' ~ nutrition_plan.id ~ '_' ~ segment.segmentId) }}">
-                        <label>
-                            Aliment
-                            <select name="foodId" required>
-                                {% for food in foods.foods %}
-                                    <option value="{{ food.id }}">{{ food.brandName }} — {{ food.name }} ({{ food.carbs }} g)</option>
-                                {% endfor %}
-                            </select>
-                        </label>
-                        <label>
-                            Quantité
-                            <input type="number" name="quantity" min="1" value="1" required>
-                        </label>
-                        <button type="submit">Ajouter</button>
-                    </form>
-                {% else %}
-                    <p>Aucun aliment dans le catalogue. <a href="{{ url('app.brand.list') }}">Ajouter une marque</a>.</p>
-                {% endif %}
-            </li>
-        {% endfor %}
-    </ol>
+                        <form action="{{ url('app.nutrition_plan.create', {runnerRaceId: race.id}) }}" method="post" class="mt-5">
+                            <button type="submit" class="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-[#161616] hover:bg-[#e8eeff]">Créer le plan</button>
+                        </form>
+                    {% endif %}
+                    <footer class="flex justify-end pt-8"><a class="inline-flex min-h-11 items-center gap-2 rounded-[24px] border border-white/[.18] bg-black/55 px-4 text-sm backdrop-blur-[20px] hover:underline" href="https://commons.wikimedia.org/wiki/File:Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-pin"></use></svg>Vallée de la Clarée <span class="hidden sm:inline">· JeDiraisQue / Wikimedia Commons</span><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-external"></use></svg></a></footer>
+                </main>
+            </div>
+        </div>
+        <nav class="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-white/20 bg-[#121a24]/80 px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden" aria-label="Navigation principale">
+            {% for link in navigation %}
+                <a href="{{ url(link.route) }}" {% if link.route == 'app.nutrition_plan.list' %}aria-current="page"{% endif %} class="grid min-w-0 justify-items-center gap-1 rounded-xl px-2 py-1 text-[9px] {{ link.route == 'app.nutrition_plan.list' ? 'bg-[#6B93FF] font-semibold text-black' : 'text-white/75' }}"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-{{ link.icon }}"></use></svg>{{ link.short }}</a>
+            {% endfor %}
+        </nav>
+    </div>
 {% endblock %}

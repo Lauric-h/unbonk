@@ -5,13 +5,48 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain\NutritionPlan;
 
 use App\Domain\NutritionPlan\Entity\Carbs;
+use App\Domain\NutritionPlan\Entity\NutritionItem;
 use App\Domain\NutritionPlan\Entity\SegmentNutritionPlan;
+use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
 
 final class SegmentNutritionPlanTest extends TestCase
 {
+    public function testAddingFoodCombinesLegacyDuplicatesAndPreservesFirstSnapshot(): void
+    {
+        $segment = new SegmentNutritionPlan('plan', 'segment', 1);
+        $items = new ArrayCollection([
+            new NutritionItem('first', 'food', 'Original', Carbs::fromGrams(20), 2),
+            new NutritionItem('second', 'food', 'Old', Carbs::fromGrams(30), 3),
+            new NutritionItem('third', 'food', 'Old', Carbs::fromGrams(30), 1),
+        ]);
+        (new ReflectionProperty(SegmentNutritionPlan::class, 'nutritionItems'))->setValue($segment, $items);
+        $segment->addNutritionItem(new NutritionItem('new', 'food', 'New', Carbs::fromGrams(40), 2));
+        $result = array_values($segment->getNutritionItems());
+        self::assertCount(1, $result);
+        self::assertSame('first', $result[0]->getId());
+        self::assertSame('Original', $result[0]->getName());
+        self::assertSame(8, $result[0]->getQuantity());
+        self::assertSame(160, $segment->totalCarbs()->grams);
+    }
+
+    public function testAddingQuantityBeyondIntegerColumnRangeIsRejected(): void
+    {
+        $this->expectException(\DomainException::class);
+        new NutritionItem('item', 'food', 'Gel', Carbs::fromGrams(20), NutritionItem::MAX_QUANTITY + 1);
+    }
+
+    public function testMergingQuantityBeyondIntegerColumnRangeIsRejected(): void
+    {
+        $segment = new SegmentNutritionPlan('plan', 'segment', 1);
+        $segment->addNutritionItem(new NutritionItem('first', 'food', 'Gel', Carbs::fromGrams(20), NutritionItem::MAX_QUANTITY));
+
+        $this->expectException(\DomainException::class);
+        $segment->addNutritionItem(new NutritionItem('second', 'food', 'Gel', Carbs::fromGrams(20), 1));
+    }
+
     public function testTargetCarbsCanBeAbsentAfterDoctrineHydration(): void
     {
         $segmentPlan = (new ReflectionClass(SegmentNutritionPlan::class))->newInstanceWithoutConstructor();

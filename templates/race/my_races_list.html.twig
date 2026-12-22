@@ -2,10 +2,13 @@
 
 {% block title %}Mes courses · Unbonk{% endblock %}
 {% block navigation %}{% endblock %}
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ app.request.basePath }}/race-list.js" defer></script>
+{% endblock %}
 
 {% block body %}
     <svg aria-hidden="true" class="hidden">
-        <symbol id="icon-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9H2Zm5-8 2 2 2-2" /></symbol>
         <symbol id="icon-compass" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4 5-2 6-6 2 2-6 6-2Z" /></symbol>
         <symbol id="icon-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0Z" /></symbol>
         <symbol id="icon-plan" viewBox="0 0 24 24"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9zM9 11h6m-6 4h6" /></symbol>
@@ -18,9 +21,11 @@
         <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M10 4v6M4 17h10m4 0h2m-6-3v6" /></symbol>
         <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
         <symbol id="icon-external" viewBox="0 0 24 24"><path d="M8 16 17 7M8 7h9v9" /></symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
     </svg>
 
-    <div class="race-app relative isolate min-h-dvh bg-[#121a24] text-white">
+    <div class="race-app relative isolate min-h-dvh bg-[#121a24] text-white font-sans">
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
             <div class="absolute -inset-2 motion-safe:animate-[landscape_50s_ease-in-out_infinite_alternate]">
                 <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG/1920px-Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" alt="" class="size-full object-cover object-[62%_center]">
@@ -28,12 +33,16 @@
             <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,13,20,.45),rgba(8,13,20,.30)_35%,rgba(8,13,20,.45))]"></div>
         </div>
 
-        <div class="mx-auto grid min-h-dvh w-full max-w-[1600px] grid-cols-1 items-start gap-x-2.5 px-2.5 py-3 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-x-6 sm:px-6 sm:py-6 lg:gap-x-9">
-            <aside class="sticky top-3 hidden h-fit w-[52px] flex-col items-center gap-3 rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] py-2 backdrop-blur-[20px] sm:flex sm:w-[68px] sm:gap-5 sm:py-3" aria-label="Espace Unbonk">
-                <a href="{{ url('app.my_races.list') }}" class="grid size-10 place-items-center rounded-full bg-white text-[#161616] sm:size-11" aria-label="Unbonk, mes courses"><svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mountain"></use></svg></a>
+        <div class="mx-auto min-h-dvh w-full max-w-[1600px] px-4 py-3 sm:px-8 sm:py-6">
+            <header class="mx-6 flex min-h-11 items-center justify-between gap-3">
+                <div class="flex items-center gap-2"><span class="text-[17px] font-semibold">Unbonk</span><span class="hidden h-4 border-l border-white/40 sm:block"></span><span class="hidden text-sm md:inline">Carnet de trail</span></div>
+                <span class="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-xs font-semibold">Mes courses</span>
+            </header>
+            <div class="mx-6 mt-3 grid grid-cols-1 items-start gap-x-2.5 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-x-6 lg:gap-x-9">
+                <aside class="sticky top-3 hidden h-fit w-[52px] flex-col items-center gap-3 rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] py-2 backdrop-blur-[20px] sm:mt-2 sm:flex sm:w-[68px] sm:gap-5 sm:py-3" aria-label="Espace Unbonk">
                 <nav aria-label="Navigation principale" class="grid gap-1 sm:gap-2">
                     <a href="{{ url('app.catalog.event.list') }}" aria-label="Catalogue de courses" title="Catalogue de courses" class="grid size-11 place-items-center rounded-full hover:bg-white/10"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-compass"></use></svg></a>
-                    <a href="{{ url('app.my_races.list') }}" aria-current="page" aria-label="Mes courses" title="Mes courses" class="grid size-11 place-items-center rounded-full bg-[#6B93FF] text-[#161616]"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flag"></use></svg></a>
+                    <a href="{{ url('app.my_races.list') }}" aria-current="page" aria-label="Mes courses" title="Mes courses" class="grid size-11 place-items-center rounded-full bg-[#6B93FF] text-black"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flag"></use></svg></a>
                     <a href="{{ url('app.nutrition_plan.list') }}" aria-label="Plans nutrition" title="Plans nutrition" class="grid size-11 place-items-center rounded-full hover:bg-white/10"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-plan"></use></svg></a>
                     <a href="{{ url('app.food.list') }}" aria-label="Aliments" title="Aliments" class="grid size-11 place-items-center rounded-full hover:bg-white/10"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-food"></use></svg></a>
                     <a href="{{ url('app.brand.list') }}" aria-label="Marques" title="Marques" class="grid size-11 place-items-center rounded-full hover:bg-white/10"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-tag"></use></svg></a>
@@ -42,12 +51,7 @@
                 <a href="{{ url('_logout_main') }}" aria-label="Déconnexion" title="Déconnexion" class="grid size-11 place-items-center rounded-full hover:bg-white/10"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-user"></use></svg></a>
             </aside>
 
-            <div class="flex min-h-[calc(100dvh-1.5rem)] min-w-0 flex-col sm:min-h-[calc(100dvh-3rem)]">
-                <header class="flex min-h-11 items-center justify-between gap-3">
-                    <div class="flex items-center gap-2"><span class="text-[17px] font-semibold">Unbonk</span><span class="hidden h-4 border-l border-white/40 sm:block"></span><span class="hidden text-sm md:inline">Carnet de trail</span></div>
-                    <span class="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-xs font-semibold">Mes courses</span>
-                </header>
-
+            <div class="flex min-h-[calc(100dvh-1.5rem)] min-w-0 flex-col pb-16 sm:min-h-[calc(100dvh-3rem)] sm:pb-0">
                 {% include 'race/_my_races_list_panel.html.twig' %}
 
                 <footer class="mt-auto flex justify-end pt-8">
@@ -60,7 +64,7 @@
 
         <nav class="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-white/20 bg-[#121a24]/90 px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden" aria-label="Navigation principale">
             <a href="{{ url('app.catalog.event.list') }}" class="grid min-w-0 justify-items-center gap-1 rounded-xl px-1 py-1 text-[9px] text-white/75"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-compass"></use></svg>Catalogue</a>
-            <a href="{{ url('app.my_races.list') }}" aria-current="page" class="grid min-w-0 justify-items-center gap-1 rounded-xl bg-[#6B93FF] px-2 py-1 text-[9px] font-semibold text-[#161616]"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flag"></use></svg>Courses</a>
+            <a href="{{ url('app.my_races.list') }}" aria-current="page" class="grid min-w-0 justify-items-center gap-1 rounded-xl bg-[#6B93FF] px-2 py-1 text-[9px] font-semibold text-black"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flag"></use></svg>Courses</a>
             <a href="{{ url('app.nutrition_plan.list') }}" class="grid min-w-0 justify-items-center gap-1 rounded-xl px-1 py-1 text-[9px] text-white/75"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-plan"></use></svg>Nutrition</a>
             <a href="{{ url('app.food.list') }}" class="grid min-w-0 justify-items-center gap-1 rounded-xl px-1 py-1 text-[9px] text-white/75"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-food"></use></svg>Aliments</a>
             <a href="{{ url('app.brand.list') }}" class="grid min-w-0 justify-items-center gap-1 rounded-xl px-1 py-1 text-[9px] text-white/75"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-tag"></use></svg>Marques</a>

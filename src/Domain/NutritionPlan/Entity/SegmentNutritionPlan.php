@@ -73,8 +73,44 @@ final class SegmentNutritionPlan
 
     public function addNutritionItem(NutritionItem $nutritionItem): void
     {
+        $retained = null;
+        $duplicates = [];
+        $quantity = $nutritionItem->getQuantity();
+        foreach ($this->nutritionItems as $item) {
+            if ($item->getFoodCatalogId() !== $nutritionItem->getFoodCatalogId()) {
+                continue;
+            }
+            if ($item->getQuantity() > NutritionItem::MAX_QUANTITY - $quantity) {
+                throw new \DomainException(sprintf('Combined food quantity cannot exceed %d.', NutritionItem::MAX_QUANTITY));
+            }
+            $quantity += $item->getQuantity();
+            if (null === $retained) {
+                $retained = $item;
+            } else {
+                $duplicates[] = $item;
+            }
+        }
+        foreach ($duplicates as $duplicate) {
+            $this->nutritionItems->removeElement($duplicate);
+        }
+        if (null !== $retained) {
+            $retained->changeQuantity($quantity);
+
+            return;
+        }
         $nutritionItem->attachToSegmentPlan($this);
         $this->nutritionItems->add($nutritionItem);
+    }
+
+    public function changeNutritionItemQuantity(string $itemId, int $quantity): void
+    {
+        $item = $this->nutritionItems->findFirst(
+            static fn (int $key, NutritionItem $item): bool => $item->getId() === $itemId
+        );
+        if (null === $item) {
+            throw new \DomainException(sprintf('Food item "%s" not found.', $itemId));
+        }
+        $item->changeQuantity($quantity);
     }
 
     public function removeNutritionItem(string $NutritionItemId): void

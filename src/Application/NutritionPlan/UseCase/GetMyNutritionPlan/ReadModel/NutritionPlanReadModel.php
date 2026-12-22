@@ -6,6 +6,7 @@ final class NutritionPlanReadModel
 {
     /**
      * @param SegmentNutritionPlanReadModel[] $segmentPlans
+     * @param list<array{name: string, quantity: int, totalCarbsInGrams: int}> $foodRecap
      */
     public function __construct(
         public string $id,
@@ -20,6 +21,7 @@ final class NutritionPlanReadModel
         public int $totalCarbsInGrams,
         public array $segmentPlans,
         public bool $validated,
+        public array $foodRecap,
     ) {
     }
 }

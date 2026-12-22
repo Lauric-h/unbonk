@@ -64,6 +64,8 @@ final class NutritionPlanReadModelAssemblerTest extends TestCase
             new NutritionItem('item-2', 'food-2', 'Barre', Carbs::fromGrams(15), 1),
         );
 
+        $plan->addNutritionItem('segment-2', new NutritionItem('item-3', 'food-1', 'Gel', Carbs::fromGrams(20), 3));
+
         $assembler = new NutritionPlanReadModelAssembler();
         self::assertFalse($assembler->assemble($plan, $race)->validated);
         $plan->validate();
@@ -74,7 +76,11 @@ final class NutritionPlanReadModelAssemblerTest extends TestCase
         self::assertSame(12000, $readModel->distance);
         self::assertSame(800, $readModel->ascent);
         self::assertSame(700, $readModel->descent);
-        self::assertSame(55, $readModel->totalCarbsInGrams);
+        self::assertSame(115, $readModel->totalCarbsInGrams);
+        self::assertCount(2, $readModel->foodRecap);
+        self::assertSame('Gel', $readModel->foodRecap[0]['name']);
+        self::assertSame(5, $readModel->foodRecap[0]['quantity']);
+        self::assertSame(100, $readModel->foodRecap[0]['totalCarbsInGrams']);
         self::assertSame(['segment-1', 'segment-2'], array_map(
             static fn ($segment): string => $segment->segmentId,
             $readModel->segmentPlans,
@@ -86,7 +92,7 @@ final class NutritionPlanReadModelAssemblerTest extends TestCase
         self::assertSame(2, $readModel->segmentPlans[0]->nutritionItems[0]->quantity);
         self::assertNull($readModel->segmentPlans[0]->cutoffAt);
         self::assertSame('Arrivée', $readModel->segmentPlans[1]->toCheckpointName);
-        self::assertSame(15, $readModel->segmentPlans[1]->totalCarbsInGrams);
+        self::assertSame(75, $readModel->segmentPlans[1]->totalCarbsInGrams);
     }
 
     private function checkpoint(string $id, string $name, ?\DateTimeImmutable $cutoffAt): CheckpointReadModel

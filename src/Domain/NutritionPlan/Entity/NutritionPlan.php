@@ -130,6 +130,11 @@ final class NutritionPlan
         $this->getSegmentPlan($segmentId)->addNutritionItem($nutritionItem);
     }
 
+    public function changeNutritionItemQuantity(string $segmentId, string $nutritionItemId, int $quantity): void
+    {
+        $this->getSegmentPlan($segmentId)->changeNutritionItemQuantity($nutritionItemId, $quantity);
+    }
+
     public function removeNutritionItem(string $segmentId, string $nutritionItemId): void
     {
         $this->getSegmentPlan($segmentId)->removeNutritionItem($nutritionItemId);

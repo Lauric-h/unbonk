@@ -18,6 +18,29 @@ use PHPUnit\Framework\TestCase;
 
 final class AddNutritionItemCommandHandlerTest extends TestCase
 {
+    public function testAddingSameFoodTwiceMergesQuantities(): void
+    {
+        $plan = NutritionPlan::create('plan', 'race', ['segment'], static fn (int $position): string => 'segment-plan', 'Plan');
+        $food = new Food('food', new Brand('brand', 'Brand'), 'Gel', 25, IngestionType::Solid, 100);
+        $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
+        $plans->method('get')->willReturn($plan);
+        $plans->expects($this->exactly(2))->method('update')->with($plan);
+        $races = $this->createMock(RunnerRaceReaderInterface::class);
+        $races->method('belongsToRunner')->willReturn(true);
+        $foods = $this->createMock(FoodsCatalog::class);
+        $foods->method('get')->willReturn($food);
+        $ids = $this->createMock(IdGeneratorInterface::class);
+        $ids->method('generate')->willReturnOnConsecutiveCalls('first', 'second');
+        $handler = new AddNutritionItemCommandHandler($plans, $races, $foods, $ids);
+        $handler(new AddNutritionItemCommand('runner', 'plan', 'segment', 'food', 2));
+        $handler(new AddNutritionItemCommand('runner', 'plan', 'segment', 'food', 3));
+        $items = array_values($plan->getSegmentPlan('segment')->getNutritionItems());
+        self::assertCount(1, $items);
+        self::assertSame('first', $items[0]->getId());
+        self::assertSame(5, $items[0]->getQuantity());
+        self::assertSame(125, $plan->totalCarbs()->grams);
+    }
+
     public function testItAddsSnapshotOfFoodToOwnedPlanSegment(): void
     {
         $plan = NutritionPlan::create(

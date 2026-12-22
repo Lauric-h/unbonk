@@ -20,6 +20,41 @@ final class NutritionPlanReadModelAssembler
             $segmentsById[$segment->id] = $segment;
         }
 
+        $cumulativeDistanceInMeters = 0;
+        $cumulativeAscent = 0;
+        $cumulativeDescent = 0;
+        $segmentPlans = [];
+        $foodRecap = [];
+        foreach ($plan->getSegmentPlans() as $segmentPlan) {
+            $segment = $segmentsById[$segmentPlan->getSegmentId()]
+                ?? throw new \RuntimeException(sprintf(
+                    'Segment "%s" referenced by nutrition plan not found in race.',
+                    $segmentPlan->getSegmentId(),
+                ));
+            foreach ($segmentPlan->getNutritionItems() as $item) {
+                $foodId = $item->getFoodCatalogId();
+                if (!isset($foodRecap[$foodId])) {
+                    $foodRecap[$foodId] = [
+                        'name' => $item->getName(),
+                        'quantity' => 0,
+                        'totalCarbsInGrams' => 0,
+                    ];
+                }
+                $foodRecap[$foodId]['quantity'] += $item->getQuantity();
+                $foodRecap[$foodId]['totalCarbsInGrams'] += $item->totalCarbs()->grams;
+            }
+            $cumulativeDistanceInMeters += $segment->distanceInMeters;
+            $cumulativeAscent += $segment->ascent;
+            $cumulativeDescent += $segment->descent;
+            $segmentPlans[] = $this->assembleSegment(
+                $segmentPlan,
+                $segment,
+                $cumulativeDistanceInMeters,
+                $cumulativeAscent,
+                $cumulativeDescent,
+            );
+        }
+
         return new NutritionPlanReadModel(
             id: $plan->getId(),
             name: $plan->getName(),
@@ -32,28 +67,23 @@ final class NutritionPlanReadModelAssembler
             descent: $race->descent,
             totalCarbsInGrams: $plan->totalCarbs()->grams,
             validated: $plan->isValidated(),
-            segmentPlans: array_map(
-                fn (SegmentNutritionPlan $segmentPlan) => $this->assembleSegment($segmentPlan, $segmentsById),
-                $plan->getSegmentPlans(),
-            ),
+            segmentPlans: $segmentPlans,
+            foodRecap: array_values($foodRecap),
         );
     }
 
-    /**
-     * @param array<string, SegmentReadModel> $segmentsById
-     */
-    private function assembleSegment(SegmentNutritionPlan $segmentPlan, array $segmentsById): SegmentNutritionPlanReadModel
-    {
-        $segment = $segmentsById[$segmentPlan->getSegmentId()]
-            ?? throw new \RuntimeException(sprintf(
-                'Segment "%s" referenced by nutrition plan not found in race.',
-                $segmentPlan->getSegmentId(),
-            ));
-
+    private function assembleSegment(
+        SegmentNutritionPlan $segmentPlan,
+        SegmentReadModel $segment,
+        int $cumulativeDistanceInMeters,
+        int $cumulativeAscent,
+        int $cumulativeDescent,
+    ): SegmentNutritionPlanReadModel {
         return new SegmentNutritionPlanReadModel(
             segmentId: $segment->id,
             position: $segmentPlan->getPosition(),
             fromCheckpointName: $segment->fromCheckpoint->name,
+            fromCheckpointLocation: $segment->fromCheckpoint->location,
             toCheckpointName: $segment->toCheckpoint->name,
             distanceInMeters: $segment->distanceInMeters,
             ascent: $segment->ascent,
@@ -70,6 +100,9 @@ final class NutritionPlanReadModelAssembler
                 ),
                 $segmentPlan->getNutritionItems(),
             ),
+            cumulativeDistanceInMeters: $cumulativeDistanceInMeters,
+            cumulativeAscent: $cumulativeAscent,
+            cumulativeDescent: $cumulativeDescent,
         );
     }
 }

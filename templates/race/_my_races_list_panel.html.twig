@@ -1,8 +1,9 @@
 {% set months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
 {% set params = {filter: filter, q: search, sort: sort, plan: planFilter} %}
-<main id="race-list-panel" class="mt-7 grid w-full min-w-0 items-start gap-4 lg:mt-12 xl:max-w-[810px]" aria-live="polite">
+<main id="race-list-panel" class="mt-7 grid w-full min-w-0 items-start gap-4 lg:mt-12 xl:mx-auto xl:max-w-[1120px]" aria-live="polite">
     {% if result.nextRace %}
         {% set next = result.nextRace %}
+        {% set daysUntil = date('today').diff(date(next.startDateTime|date('Y-m-d'))).days %}
         <aside aria-labelledby="next-race-title" class="rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] p-[18px] text-white backdrop-blur-[20px]">
             <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
                 <div>
@@ -10,7 +11,10 @@
                     <p class="mt-1 text-sm font-medium">{{ next.name }}</p>
                     <p class="text-sm">{{ next.startDateTime|date('j') }} {{ months[next.startDateTime|date('n') - 1] }} {{ next.startDateTime|date('Y') }} · {{ next.location ?: next.eventName }}</p>
                 </div>
-                <a href="{{ url('app.my_races.show', {id: next.id}) }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 text-sm font-semibold hover:bg-black/40">Voir la course<svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></a>
+                <div class="flex items-center gap-2">
+                    <span aria-label="Dans {{ daysUntil }} jours" class="rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-sm font-semibold tabular-nums">J-{{ daysUntil }}</span>
+                    <a href="{{ url('app.my_races.show', {id: next.id}) }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 text-sm font-semibold hover:bg-black/40">Voir la course<svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></a>
+                </div>
             </div>
         </aside>
     {% endif %}
@@ -25,8 +29,8 @@
             <a href="{{ url('app.catalog.event.list') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#161616] hover:bg-[#e8eeff]">Importer une course</a>
         </div>
 
-        <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/20 pt-4">
-            <nav class="flex max-w-full flex-wrap items-center gap-1" aria-label="Période des courses">
+        <div class="mt-5 flex flex-col gap-2 border-t border-white/20 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
+            <nav class="flex w-full max-w-full flex-wrap items-center gap-1 sm:w-auto" aria-label="Période des courses">
                 {% for value, label in {'upcoming': 'À venir', 'past': 'Passées', 'all': 'Toutes'} %}
                     {% set count = value == 'upcoming' ? result.upcomingCount : (value == 'past' ? result.pastCount : result.totalCount) %}
                     {% set tabUrl = url('app.my_races.list', params|merge({filter: value})) %}
@@ -34,33 +38,47 @@
                 {% endfor %}
             </nav>
 
-            <form class="flex min-w-0 flex-1 flex-wrap items-center gap-2" method="get" action="{{ url('app.my_races.list') }}" hx-get="{{ url('app.my_races.list') }}" hx-target="#race-list-panel" hx-swap="outerHTML" hx-push-url="true" hx-trigger="submit, input changed delay:500ms from:#race-search, search from:#race-search, change from:#race-sort, change from:#race-plan" hx-sync="this:replace">
+            <form class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-1" method="get" action="{{ url('app.my_races.list') }}" hx-get="{{ url('app.my_races.list') }}" hx-target="#race-list-panel" hx-swap="outerHTML" hx-push-url="true" hx-trigger="submit, input changed delay:500ms from:#race-search, search from:#race-search, change from:#race-sort, change from:#race-plan" hx-sync="this:replace">
                 <input type="hidden" name="filter" value="{{ filter }}">
-                <label class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3 sm:min-w-44">
+                <label class="flex min-h-11 w-full min-w-0 flex-1 items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3 sm:min-w-44">
                     <svg aria-hidden="true" class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-search"></use></svg>
-                    <input id="race-search" type="search" name="q" value="{{ search }}" aria-label="Rechercher une course" placeholder="Rechercher une course" class="min-w-0 flex-1 rounded-sm bg-transparent text-sm text-white placeholder:text-white/70">
+                    <input id="race-search" type="search" name="q" value="{{ search }}" aria-label="Rechercher une course" placeholder="Rechercher une course" class="min-w-0 flex-1 appearance-none rounded-sm border-0 bg-transparent text-sm text-white outline-none ring-0 placeholder:text-white/70 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none">
                 </label>
-                <details class="relative">
-                    <summary class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 text-sm font-semibold hover:bg-black/40"><svg aria-hidden="true" class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-sliders"></use></svg>Filtres et tri</summary>
-                    <div class="absolute right-0 top-[calc(100%+8px)] z-10 grid w-[min(290px,85vw)] gap-2 rounded-2xl border border-white/20 bg-[#1d2027] p-[18px] text-white shadow-xl">
-                        <label for="race-plan" class="text-sm font-semibold">État du plan nutrition</label>
-                        <select id="race-plan" name="plan" class="min-h-11 rounded-full border border-white/25 bg-[#292e37] px-3 text-sm">
-                            {% for value, label in {'all': 'Tous les états', 'validated': 'Plan validé', 'draft': 'En cours', 'none': 'Sans plan'} %}
-                                <option value="{{ value }}"{% if planFilter == value %} selected{% endif %}>{{ label }}</option>
-                            {% endfor %}
-                        </select>
-                        <label for="race-sort" class="mt-2 text-sm font-semibold">Trier par</label>
-                        <select id="race-sort" name="sort" class="min-h-11 rounded-full border border-white/25 bg-[#292e37] px-3 text-sm">
-                            {% for value, label in {'date_asc': 'Date croissante', 'date_desc': 'Date décroissante', 'name_asc': 'Nom (A à Z)', 'name_desc': 'Nom (Z à A)'} %}
-                                <option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>
-                            {% endfor %}
-                        </select>
-                        <div class="mt-3 flex flex-wrap justify-end gap-2">
+                <button type="button" data-open-filter-dialog aria-haspopup="dialog" aria-controls="race-filter-dialog" class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 text-sm font-semibold hover:bg-black/40"><svg aria-hidden="true" class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-sliders"></use></svg>Filtres et tri</button>
+                <dialog id="race-filter-dialog" data-filter-dialog aria-labelledby="race-filter-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[min(440px,90vw)] overflow-y-auto rounded-3xl border border-white/20 bg-[#1d2027] p-0 text-white shadow-xl backdrop:bg-black/60">
+                    <div class="grid gap-5 p-6">
+                        <div class="flex items-center justify-between gap-4">
+                            <h2 id="race-filter-title" class="text-[17px] font-semibold">Filtres et tri</h2>
+                            <button type="button" data-close-filter-dialog aria-label="Fermer" class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/25 bg-white text-[#161616] hover:bg-[#e8eeff]"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-close"></use></svg></button>
+                        </div>
+                        <div class="grid gap-2">
+                            <label for="race-plan" class="text-sm font-semibold">État du plan nutrition</label>
+                            <div class="relative">
+                                <select id="race-plan" name="plan" class="min-h-12 w-full appearance-none rounded-full border border-white/25 bg-[#292e37] py-3 pl-4 pr-12 text-sm">
+                                    {% for value, label in {'all': 'Tous les états', 'validated': 'Plan validé', 'draft': 'En cours', 'none': 'Sans plan'} %}
+                                        <option value="{{ value }}"{% if planFilter == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <svg aria-hidden="true" class="pointer-events-none absolute right-5 top-1/2 size-4 -translate-y-1/2 text-white/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-chevron-down"></use></svg>
+                            </div>
+                        </div>
+                        <div class="grid gap-2">
+                            <label for="race-sort" class="text-sm font-semibold">Trier par</label>
+                            <div class="relative">
+                                <select id="race-sort" name="sort" class="min-h-12 w-full appearance-none rounded-full border border-white/25 bg-[#292e37] py-3 pl-4 pr-12 text-sm">
+                                    {% for value, label in {'date_asc': 'Date croissante', 'date_desc': 'Date décroissante', 'name_asc': 'Nom (A à Z)', 'name_desc': 'Nom (Z à A)'} %}
+                                        <option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <svg aria-hidden="true" class="pointer-events-none absolute right-5 top-1/2 size-4 -translate-y-1/2 text-white/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-chevron-down"></use></svg>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap justify-end gap-3">
                             <a href="{{ url('app.my_races.list', {filter: filter}) }}" hx-get="{{ url('app.my_races.list', {filter: filter}) }}" hx-target="#race-list-panel" hx-swap="outerHTML" hx-push-url="true" class="inline-flex min-h-11 items-center rounded-full border border-white/25 px-4 text-sm font-semibold">Réinitialiser</a>
                             <button type="submit" class="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#161616]">Appliquer</button>
                         </div>
                     </div>
-                </details>
+                </dialog>
             </form>
         </div>
 
@@ -74,7 +92,7 @@
                 {% for race in result.races %}
                     {% set distanceDecimals = race.distance % 1000 == 0 ? 0 : 1 %}
                     <li>
-                        <a href="{{ url('app.my_races.show', {id: race.id}) }}" aria-label="Voir {{ race.name }}" class="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] p-[18px] text-left text-white transition-transform duration-200 hover:-translate-y-1 hover:bg-[rgba(20,23,26,.54)] sm:gap-x-4 lg:grid-cols-[58px_minmax(0,1fr)_70px_84px_96px_38px]">
+                        <a href="{{ url('app.my_races.show', {id: race.id}) }}" aria-label="Voir {{ race.name }}" class="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] p-[18px] text-left text-white transition-transform duration-200 hover:-translate-y-1 hover:bg-[rgba(20,23,26,.54)] sm:gap-x-4 lg:grid-cols-[58px_minmax(0,1fr)_70px_84px_84px_96px_38px]">
                             <div class="row-start-1 grid min-w-10 place-items-center self-stretch border-r border-white/20 pr-3 sm:pr-4">
                                 <span class="text-[29px] leading-none font-light tracking-[-.07em] tabular-nums">{{ race.startDateTime|date('d') }}</span>
                                 <span class="text-xs font-semibold uppercase">{{ months[race.startDateTime|date('n') - 1]|slice(0, 3) }}</span>
@@ -86,9 +104,10 @@
                             <dl class="col-span-3 row-start-2 flex flex-wrap items-baseline gap-x-3 gap-y-2 border-t border-white/20 pt-2 text-sm sm:gap-x-4 lg:contents">
                                 <div class="flex items-baseline gap-1 lg:col-start-3 lg:row-start-1"><dt class="sr-only">Distance</dt><dd class="whitespace-nowrap"><span class="text-[19px] font-light tracking-tight">{{ (race.distance / 1000)|number_format(distanceDecimals, ',', ' ') }}</span> km</dd></div>
                                 <div class="flex items-baseline gap-1 lg:col-start-4 lg:row-start-1"><dt class="sr-only">Dénivelé positif</dt><dd class="whitespace-nowrap"><span class="text-[19px] font-light tracking-tight">{{ race.ascent|number_format(0, ',', ' ') }}</span> D+</dd></div>
-                                <div class="ml-auto lg:col-start-5 lg:row-start-1 lg:ml-0"><dt class="sr-only">État du plan nutrition</dt><dd><span class="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-black/40 px-2.5 py-1.5 text-xs font-semibold"><span class="size-1.5 rounded-full {{ race.nutritionPlanValidated is null ? 'bg-white' : (race.nutritionPlanValidated ? 'bg-[#8fe3ad]' : 'bg-[#ffd58a]') }}"></span>{{ race.nutritionPlanValidated is null ? 'Sans plan' : (race.nutritionPlanValidated ? 'Plan validé' : 'En cours') }}</span></dd></div>
+                                <div class="flex items-baseline gap-1 lg:col-start-5 lg:row-start-1"><dt class="sr-only">Dénivelé négatif</dt><dd class="whitespace-nowrap"><span class="text-[19px] font-light tracking-tight">{{ race.descent|number_format(0, ',', ' ') }}</span> D−</dd></div>
+                                <div class="ml-auto lg:col-start-6 lg:row-start-1 lg:ml-0"><dt class="sr-only">État du plan nutrition</dt><dd><span class="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-black/40 px-2.5 py-1.5 text-xs font-semibold"><span class="size-1.5 rounded-full {{ race.nutritionPlanValidated is null ? 'bg-white' : (race.nutritionPlanValidated ? 'bg-[#8fe3ad]' : 'bg-[#ffd58a]') }}"></span>{{ race.nutritionPlanValidated is null ? 'Sans plan' : (race.nutritionPlanValidated ? 'Plan validé' : 'En cours') }}</span></dd></div>
                             </dl>
-                            <span aria-hidden="true" class="col-start-3 row-start-1 grid size-8 place-items-center rounded-full border border-white/25 bg-black/20 lg:col-start-6 lg:size-9"><svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span>
+                            <span aria-hidden="true" class="row-start-1 grid size-8 place-items-center rounded-full border border-white/25 bg-black/20 lg:size-9"><svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow"></use></svg></span>
                         </a>
                     </li>
                 {% endfor %}
