@@ -9,8 +9,6 @@ use App\Domain\NutritionPlan\Entity\NutritionItem;
 use App\Domain\NutritionPlan\Entity\SegmentNutritionPlan;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use ReflectionProperty;
 
 final class SegmentNutritionPlanTest extends TestCase
 {
@@ -22,14 +20,14 @@ final class SegmentNutritionPlanTest extends TestCase
             new NutritionItem('second', 'food', 'Old', Carbs::fromGrams(30), 3),
             new NutritionItem('third', 'food', 'Old', Carbs::fromGrams(30), 1),
         ]);
-        (new ReflectionProperty(SegmentNutritionPlan::class, 'nutritionItems'))->setValue($segment, $items);
+        new \ReflectionProperty(SegmentNutritionPlan::class, 'nutritionItems')->setValue($segment, $items);
         $segment->addNutritionItem(new NutritionItem('new', 'food', 'New', Carbs::fromGrams(40), 2));
         $result = array_values($segment->getNutritionItems());
-        self::assertCount(1, $result);
-        self::assertSame('first', $result[0]->getId());
-        self::assertSame('Original', $result[0]->getName());
-        self::assertSame(8, $result[0]->getQuantity());
-        self::assertSame(160, $segment->totalCarbs()->grams);
+        $this->assertCount(1, $result);
+        $this->assertSame('first', $result[0]->getId());
+        $this->assertSame('Original', $result[0]->getName());
+        $this->assertSame(8, $result[0]->getQuantity());
+        $this->assertSame(160, $segment->totalCarbs()->grams);
     }
 
     public function testAddingQuantityBeyondIntegerColumnRangeIsRejected(): void
@@ -49,21 +47,21 @@ final class SegmentNutritionPlanTest extends TestCase
 
     public function testTargetCarbsCanBeAbsentAfterDoctrineHydration(): void
     {
-        $segmentPlan = (new ReflectionClass(SegmentNutritionPlan::class))->newInstanceWithoutConstructor();
-        $targetCarbsGrams = new ReflectionProperty(SegmentNutritionPlan::class, 'targetCarbsGrams');
+        $segmentPlan = new \ReflectionClass(SegmentNutritionPlan::class)->newInstanceWithoutConstructor();
+        $targetCarbsGrams = new \ReflectionProperty(SegmentNutritionPlan::class, 'targetCarbsGrams');
         $targetCarbsGrams->setValue($segmentPlan, null);
 
-        self::assertNull($segmentPlan->getTargetCarbs());
+        $this->assertNotInstanceOf(Carbs::class, $segmentPlan->getTargetCarbs());
     }
 
     public function testTargetCarbsRoundTripsThroughDomainValueObject(): void
     {
         $segmentPlan = new SegmentNutritionPlan('segment-plan-id', 'segment-id', 1, Carbs::fromGrams(60));
 
-        self::assertSame(60, $segmentPlan->getTargetCarbs()?->grams);
+        $this->assertSame(60, $segmentPlan->getTargetCarbs()?->grams);
 
         $segmentPlan->setTargetCarbs(null);
 
-        self::assertNull($segmentPlan->getTargetCarbs());
+        $this->assertNotInstanceOf(Carbs::class, $segmentPlan->getTargetCarbs());
     }
 }

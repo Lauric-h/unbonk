@@ -26,8 +26,8 @@ final class NutritionPlan
     }
 
     /**
-     * @param string[]               $orderedSegmentIds Segments de la course, dans l'ordre, tels que
-     *                                                    fournis par l'Application (via RunnerRaceReaderInterface)
+     * @param string[]              $orderedSegmentIds Segments de la course, dans l'ordre, tels que
+     *                                                 fournis par l'Application (via RunnerRaceReaderInterface)
      * @param callable(int): string $idGenerator
      */
     public static function create(

@@ -6,7 +6,7 @@ namespace App\Application\Shared;
 
 final readonly class Pagination
 {
-    public const PAGE_SIZE = 50;
+    public const int PAGE_SIZE = 50;
 
     public int $page;
     public int $totalPages;

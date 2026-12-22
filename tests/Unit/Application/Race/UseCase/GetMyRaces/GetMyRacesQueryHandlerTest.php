@@ -34,12 +34,12 @@ final class GetMyRacesQueryHandlerTest extends TestCase
     {
         $result = $this->query(new GetMyRacesQuery('runner-id', now: $this->now()));
 
-        self::assertSame(['boundary', 'alpha', 'eclair-early', 'eclair-late', 'trail-future'], $this->ids($result));
-        self::assertSame(5, $result->upcomingCount);
-        self::assertSame(2, $result->pastCount);
-        self::assertSame(7, $result->totalCount);
-        self::assertSame('Beta', $result->races[0]->name);
-        self::assertSame(100, $result->races[0]->distance);
+        $this->assertSame(['boundary', 'alpha', 'eclair-early', 'eclair-late', 'trail-future'], $this->ids($result));
+        $this->assertSame(5, $result->upcomingCount);
+        $this->assertSame(2, $result->pastCount);
+        $this->assertSame(7, $result->totalCount);
+        $this->assertSame('Beta', $result->races[0]->name);
+        $this->assertSame(100, $result->races[0]->distance);
     }
 
     public function testPastAndAllFilters(): void
@@ -47,23 +47,23 @@ final class GetMyRacesQueryHandlerTest extends TestCase
         $past = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::Past, now: $this->now()));
         $all = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, now: $this->now()));
 
-        self::assertSame(['trail-past', 'past'], $this->ids($past));
-        self::assertSame(['trail-past', 'past', 'boundary', 'alpha', 'eclair-early', 'eclair-late', 'trail-future'], $this->ids($all));
+        $this->assertSame(['trail-past', 'past'], $this->ids($past));
+        $this->assertSame(['trail-past', 'past', 'boundary', 'alpha', 'eclair-early', 'eclair-late', 'trail-future'], $this->ids($all));
     }
 
     public function testSearchIsTrimmedCaseInsensitiveAndDoesNotChangeCounts(): void
     {
         $result = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, '  clarée  ', now: $this->now()));
-        self::assertSame(['trail-past', 'trail-future'], $this->ids($result));
-        self::assertSame(5, $result->upcomingCount);
-        self::assertSame(2, $result->pastCount);
-        self::assertSame(7, $result->totalCount);
+        $this->assertSame(['trail-past', 'trail-future'], $this->ids($result));
+        $this->assertSame(5, $result->upcomingCount);
+        $this->assertSame(2, $result->pastCount);
+        $this->assertSame(7, $result->totalCount);
 
         $noMatch = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, 'no match', now: $this->now()));
-        self::assertSame([], $noMatch->races);
-        self::assertSame(7, $noMatch->totalCount);
+        $this->assertSame([], $noMatch->races);
+        $this->assertSame(7, $noMatch->totalCount);
         $eventOnly = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, 'event only', now: $this->now()));
-        self::assertSame([], $eventOnly->races);
+        $this->assertSame([], $eventOnly->races);
     }
 
     public function testSortsWithTieBreakers(): void
@@ -77,29 +77,29 @@ final class GetMyRacesQueryHandlerTest extends TestCase
 
         foreach (RaceSort::cases() as $sort) {
             $result = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, sort: $sort, now: $this->now()));
-            self::assertSame($expected[$sort->value], $this->ids($result), $sort->value);
+            $this->assertSame($expected[$sort->value], $this->ids($result), $sort->value);
         }
     }
 
     public function testCombinedFilterSearchAndSort(): void
     {
         $result = $this->query(new GetMyRacesQuery('runner-id', RacePeriodFilter::Upcoming, 'ÉCLAIR', RaceSort::DateDesc, $this->now()));
-        self::assertSame(['eclair-late', 'eclair-early'], $this->ids($result));
+        $this->assertSame(['eclair-late', 'eclair-early'], $this->ids($result));
     }
 
     public function testControllerFallsBackForArrayQueryParameters(): void
     {
         $result = new MyRacesListReadModel([], 0, 0, 0, new Pagination(0));
         $bus = $this->createMock(QueryBus::class);
-        $bus->expects(self::once())->method('query')->with(self::callback(static fn (GetMyRacesQuery $query): bool =>
-            'runner-id' === $query->runnerId
+        $bus->expects($this->once())->method('query')->with(self::callback(
+            static fn (GetMyRacesQuery $query): bool => 'runner-id' === $query->runnerId
             && RacePeriodFilter::Upcoming === $query->filter
             && '' === $query->search
             && RaceSort::DateAsc === $query->sort
             && RacePlanFilter::All === $query->planFilter
         ))->willReturn($result);
         $twig = $this->createMock(Environment::class);
-        $twig->expects(self::once())->method('render')->with('race/my_races_list.html.twig', [
+        $twig->expects($this->once())->method('render')->with('race/my_races_list.html.twig', [
             'result' => $result,
             'filter' => 'upcoming',
             'search' => '',
@@ -116,7 +116,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
             new UserAdapter(new User('runner-id', 'runner', 'runner@example.com', 'password')),
         );
 
-        self::assertSame(200, $response->getStatusCode());
+        $this->assertSame(\Symfony\Component\HttpFoundation\Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testPagesKeepGlobalAndMatchingCountsAndOnlyLoadDisplayedPlans(): void
@@ -129,22 +129,22 @@ final class GetMyRacesQueryHandlerTest extends TestCase
         $repository = $this->createStub(RunnerRaceRepositoryInterface::class);
         $repository->method('findByRunnerId')->willReturn($races);
         $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
-        $plans->expects(self::exactly(52))->method('findByRunnerRaceId')->willReturn(null);
+        $plans->expects($this->exactly(52))->method('findByRunnerRaceId')->willReturn(null);
         $handler = new GetMyRacesQueryHandler($repository, $plans);
 
         $first = $handler(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, 'match', now: $this->now(), page: 1));
         $second = $handler(new GetMyRacesQuery('runner-id', RacePeriodFilter::All, 'match', now: $this->now(), page: 2));
-        self::assertCount(50, $first->races);
-        self::assertSame(['race-50', 'race-51'], $this->ids($second));
+        $this->assertCount(50, $first->races);
+        $this->assertSame(['race-50', 'race-51'], $this->ids($second));
         foreach ([$first, $second] as $result) {
-            self::assertSame(52, $result->upcomingCount);
-            self::assertSame(1, $result->pastCount);
-            self::assertSame(53, $result->totalCount);
-            self::assertSame(52, $result->pagination->total);
-            self::assertSame(2, $result->pagination->totalPages);
+            $this->assertSame(52, $result->upcomingCount);
+            $this->assertSame(1, $result->pastCount);
+            $this->assertSame(53, $result->totalCount);
+            $this->assertSame(52, $result->pagination->total);
+            $this->assertSame(2, $result->pagination->totalPages);
         }
-        self::assertSame(1, $first->pagination->page);
-        self::assertSame(2, $second->pagination->page);
+        $this->assertSame(1, $first->pagination->page);
+        $this->assertSame(2, $second->pagination->page);
     }
 
     public function testEqualRacesHaveStablePageBoundaries(): void
@@ -160,7 +160,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
 
         foreach (RaceSort::cases() as $sort) {
             $result = $handler(new GetMyRacesQuery('runner-id', sort: $sort, now: $this->now(), page: 2));
-            self::assertSame(['race-50'], $this->ids($result));
+            $this->assertSame(['race-50'], $this->ids($result));
         }
     }
 
@@ -184,7 +184,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
 
         $result = (new GetMyRacesQueryHandler($repository, $plans))(new GetMyRacesQuery('runner-id', now: $this->now()));
 
-        self::assertSame([null, false, true], array_map(static fn (RunnerRaceSummaryReadModel $race): ?bool => $race->nutritionPlanValidated, $result->races));
+        $this->assertSame([null, false, true], array_map(static fn (RunnerRaceSummaryReadModel $race): ?bool => $race->nutritionPlanValidated, $result->races));
     }
 
     private function now(): \DateTimeImmutable
@@ -195,7 +195,7 @@ final class GetMyRacesQueryHandlerTest extends TestCase
     private function query(GetMyRacesQuery $query): MyRacesListReadModel
     {
         $repository = $this->createMock(RunnerRaceRepositoryInterface::class);
-        $repository->expects(self::once())->method('findByRunnerId')->with('runner-id')->willReturn([
+        $repository->expects($this->once())->method('findByRunnerId')->with('runner-id')->willReturn([
             $this->race('eclair-late', 'éclair', '2026-06-03 12:00:00'),
             $this->race('past', 'Zèbre', '2026-06-01 11:59:59'),
             $this->race('eclair-early', 'Éclair', '2026-06-02 12:00:00'),

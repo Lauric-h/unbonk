@@ -159,10 +159,7 @@ final readonly class RaceGoCatalogAdapter implements RaceCatalogPort
         }
 
         if ($statusCode < 200 || $statusCode >= 300) {
-            throw new RaceCatalogUnavailableException(sprintf(
-                'Race-Go catalogue returned HTTP %d.',
-                $statusCode,
-            ));
+            throw new RaceCatalogUnavailableException(sprintf('Race-Go catalogue returned HTTP %d.', $statusCode));
         }
 
         if (true !== ($payload['success'] ?? false) || !array_key_exists('data', $payload)) {

@@ -21,16 +21,16 @@ final class RaceGoCatalogAdapterTest extends TestCase
 
         $events = $adapter->listAllEvents();
 
-        self::assertCount(1, $events);
-        self::assertSame('42', $events[0]->id);
-        self::assertSame('Chamonix, Auvergne-Rhône-Alpes, France', $events[0]->location);
-        self::assertSame('2026-09-12', $events[0]->date->format('Y-m-d'));
-        self::assertSame('https://example.test/trail-des-alpes', $events[0]->url);
-        self::assertCount(1, $events[0]->races);
-        self::assertSame('7', $events[0]->races[0]->id);
-        self::assertSame(80_500, $events[0]->races[0]->distanceInMeters);
-        self::assertSame(20_250, $events[0]->races[0]->aidStations[0]->distanceFromStartInMeters);
-        self::assertSame(270, $events[0]->races[0]->aidStations[0]->cutoffOffsetInMinutes);
+        $this->assertCount(1, $events);
+        $this->assertSame('42', $events[0]->id);
+        $this->assertSame('Chamonix, Auvergne-Rhône-Alpes, France', $events[0]->location);
+        $this->assertSame('2026-09-12', $events[0]->date->format('Y-m-d'));
+        $this->assertSame('https://example.test/trail-des-alpes', $events[0]->url);
+        $this->assertCount(1, $events[0]->races);
+        $this->assertSame('7', $events[0]->races[0]->id);
+        $this->assertSame(80_500, $events[0]->races[0]->distanceInMeters);
+        $this->assertSame(20_250, $events[0]->races[0]->aidStations[0]->distanceFromStartInMeters);
+        $this->assertSame(270, $events[0]->races[0]->aidStations[0]->cutoffOffsetInMinutes);
     }
 
     public function testMapsRaceAndLoadsEventName(): void
@@ -45,12 +45,12 @@ final class RaceGoCatalogAdapterTest extends TestCase
 
         $race = $adapter->getRace('42', '7');
 
-        self::assertSame('7', $race->id);
-        self::assertSame('42', $race->eventId);
-        self::assertSame('Trail des Alpes', $race->eventName);
-        self::assertSame('Chamonix, France', $race->startLocation);
-        self::assertSame('Annecy, France', $race->finishLocation);
-        self::assertSame(990, $race->maxDurationInMinutes);
+        $this->assertSame('7', $race->id);
+        $this->assertSame('42', $race->eventId);
+        $this->assertSame('Trail des Alpes', $race->eventName);
+        $this->assertSame('Chamonix, France', $race->startLocation);
+        $this->assertSame('Annecy, France', $race->finishLocation);
+        $this->assertSame(990, $race->maxDurationInMinutes);
     }
 
     public function testMapsNotFoundEvent(): void
@@ -68,7 +68,7 @@ final class RaceGoCatalogAdapterTest extends TestCase
     private function fixture(string $name): string
     {
         $content = file_get_contents(__DIR__.'/fixtures/'.$name);
-        self::assertIsString($content);
+        $this->assertIsString($content);
 
         return $content;
     }

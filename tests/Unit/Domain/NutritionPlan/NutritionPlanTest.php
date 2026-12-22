@@ -12,11 +12,11 @@ final class NutritionPlanTest extends TestCase
     public function testValidationIsInitiallyFalseAndIdempotent(): void
     {
         $plan = NutritionPlan::create('plan', 'race', ['segment'], static fn (int $position): string => (string) $position, 'Plan');
-        self::assertFalse($plan->isValidated());
+        $this->assertFalse($plan->isValidated());
         $plan->validate();
-        self::assertTrue($plan->isValidated());
+        $this->assertTrue($plan->isValidated());
         $plan->validate();
         $plan->rename('Updated');
-        self::assertTrue($plan->isValidated());
+        $this->assertTrue($plan->isValidated());
     }
 }

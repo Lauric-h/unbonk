@@ -1,12 +1,13 @@
 <?php
 
 namespace App\Infrastructure\Shared\Persistence\Repository;
+
 use App\Domain\Shared\Exception\NotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * @method EntityManagerInterface getEntityManager()
- * @method string getClassName()
+ * @method string                 getClassName()
  */
 trait DoctrineRepositoryTrait
 {
@@ -14,7 +15,7 @@ trait DoctrineRepositoryTrait
     {
         $object = $this->find($id);
 
-        if ($object === null) {
+        if (null === $object) {
             throw new NotFoundException(\sprintf('Entity %s with %s not found', $this->getClassName(), $id));
         }
 

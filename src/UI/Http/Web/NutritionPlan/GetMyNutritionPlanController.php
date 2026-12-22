@@ -2,9 +2,9 @@
 
 namespace App\UI\Http\Web\NutritionPlan;
 
+use App\Application\Food\UseCase\ListFood\ListFoodQuery;
 use App\Application\NutritionPlan\Exception\NutritionPlanAccessDeniedException;
 use App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\GetMyNutritionPlanQuery;
-use App\Application\Food\UseCase\ListFood\ListFoodQuery;
 use App\Domain\NutritionPlan\Exception\NutritionPlanNotFoundException;
 use App\Infrastructure\Shared\Bus\QueryBus;
 use App\Infrastructure\User\Security\UserAdapter;
@@ -21,10 +21,10 @@ final class GetMyNutritionPlanController extends AbstractController
     }
 
     public function __invoke(
-        #[CurrentUser] UserAdapter $userAdapter,
+        #[CurrentUser]
+        UserAdapter $userAdapter,
         string $nutritionPlanId,
-    ): Response
-    {
+    ): Response {
         try {
             $nutritionPlan = $this->queryBus->query(new GetMyNutritionPlanQuery(
                 runnerId: $userAdapter->getUser()->id,

@@ -67,32 +67,32 @@ final class NutritionPlanReadModelAssemblerTest extends TestCase
         $plan->addNutritionItem('segment-2', new NutritionItem('item-3', 'food-1', 'Gel', Carbs::fromGrams(20), 3));
 
         $assembler = new NutritionPlanReadModelAssembler();
-        self::assertFalse($assembler->assemble($plan, $race)->validated);
+        $this->assertFalse($assembler->assemble($plan, $race)->validated);
         $plan->validate();
         $readModel = $assembler->assemble($plan, $race);
-        self::assertTrue($readModel->validated);
+        $this->assertTrue($readModel->validated);
 
-        self::assertSame('Annecy', $readModel->location);
-        self::assertSame(12000, $readModel->distance);
-        self::assertSame(800, $readModel->ascent);
-        self::assertSame(700, $readModel->descent);
-        self::assertSame(115, $readModel->totalCarbsInGrams);
-        self::assertCount(2, $readModel->foodRecap);
-        self::assertSame('Gel', $readModel->foodRecap[0]['name']);
-        self::assertSame(5, $readModel->foodRecap[0]['quantity']);
-        self::assertSame(100, $readModel->foodRecap[0]['totalCarbsInGrams']);
-        self::assertSame(['segment-1', 'segment-2'], array_map(
+        $this->assertSame('Annecy', $readModel->location);
+        $this->assertSame(12000, $readModel->distance);
+        $this->assertSame(800, $readModel->ascent);
+        $this->assertSame(700, $readModel->descent);
+        $this->assertSame(115, $readModel->totalCarbsInGrams);
+        $this->assertCount(2, $readModel->foodRecap);
+        $this->assertSame('Gel', $readModel->foodRecap[0]['name']);
+        $this->assertSame(5, $readModel->foodRecap[0]['quantity']);
+        $this->assertSame(100, $readModel->foodRecap[0]['totalCarbsInGrams']);
+        $this->assertSame(['segment-1', 'segment-2'], array_map(
             static fn ($segment): string => $segment->segmentId,
             $readModel->segmentPlans,
         ));
-        self::assertSame('Départ', $readModel->segmentPlans[0]->fromCheckpointName);
-        self::assertSame('CP1', $readModel->segmentPlans[0]->toCheckpointName);
-        self::assertSame(6000, $readModel->segmentPlans[0]->distanceInMeters);
-        self::assertSame(40, $readModel->segmentPlans[0]->totalCarbsInGrams);
-        self::assertSame(2, $readModel->segmentPlans[0]->nutritionItems[0]->quantity);
-        self::assertNull($readModel->segmentPlans[0]->cutoffAt);
-        self::assertSame('Arrivée', $readModel->segmentPlans[1]->toCheckpointName);
-        self::assertSame(75, $readModel->segmentPlans[1]->totalCarbsInGrams);
+        $this->assertSame('Départ', $readModel->segmentPlans[0]->fromCheckpointName);
+        $this->assertSame('CP1', $readModel->segmentPlans[0]->toCheckpointName);
+        $this->assertSame(6000, $readModel->segmentPlans[0]->distanceInMeters);
+        $this->assertSame(40, $readModel->segmentPlans[0]->totalCarbsInGrams);
+        $this->assertSame(2, $readModel->segmentPlans[0]->nutritionItems[0]->quantity);
+        $this->assertNotInstanceOf(\DateTimeImmutable::class, $readModel->segmentPlans[0]->cutoffAt);
+        $this->assertSame('Arrivée', $readModel->segmentPlans[1]->toCheckpointName);
+        $this->assertSame(75, $readModel->segmentPlans[1]->totalCarbsInGrams);
     }
 
     private function checkpoint(string $id, string $name, ?\DateTimeImmutable $cutoffAt): CheckpointReadModel

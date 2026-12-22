@@ -18,13 +18,13 @@ final class ValidateNutritionPlanCommandHandlerTest extends TestCase
     {
         $plan = $this->plan();
         $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
-        $plans->expects(self::once())->method('get')->with('plan')->willReturn($plan);
-        $plans->expects(self::once())->method('update')->with(self::callback(static fn (NutritionPlan $updated): bool => $updated === $plan && $updated->isValidated()));
+        $plans->expects($this->once())->method('get')->with('plan')->willReturn($plan);
+        $plans->expects($this->once())->method('update')->with(self::callback(static fn (NutritionPlan $updated): bool => $updated === $plan && $updated->isValidated()));
         $races = $this->createMock(RunnerRaceReaderInterface::class);
-        $races->expects(self::once())->method('belongsToRunner')->with('race', 'runner')->willReturn(true);
+        $races->expects($this->once())->method('belongsToRunner')->with('race', 'runner')->willReturn(true);
 
         (new ValidateNutritionPlanCommandHandler($plans, $races))(new ValidateNutritionPlanCommand('runner', 'plan'));
-        self::assertTrue($plan->isValidated());
+        $this->assertTrue($plan->isValidated());
     }
 
     public function testOtherRunnerCannotValidatePlan(): void
@@ -32,15 +32,15 @@ final class ValidateNutritionPlanCommandHandlerTest extends TestCase
         $plan = $this->plan();
         $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
         $plans->method('get')->with('plan')->willReturn($plan);
-        $plans->expects(self::never())->method('update');
+        $plans->expects($this->never())->method('update');
         $races = $this->createMock(RunnerRaceReaderInterface::class);
-        $races->expects(self::once())->method('belongsToRunner')->with('race', 'other')->willReturn(false);
+        $races->expects($this->once())->method('belongsToRunner')->with('race', 'other')->willReturn(false);
 
         try {
             (new ValidateNutritionPlanCommandHandler($plans, $races))(new ValidateNutritionPlanCommand('other', 'plan'));
             self::fail('Expected access denied.');
         } catch (NutritionPlanAccessDeniedException) {
-            self::assertFalse($plan->isValidated());
+            $this->assertFalse($plan->isValidated());
         }
     }
 

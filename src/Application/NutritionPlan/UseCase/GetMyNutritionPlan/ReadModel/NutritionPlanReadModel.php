@@ -5,7 +5,7 @@ namespace App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\ReadModel;
 final class NutritionPlanReadModel
 {
     /**
-     * @param SegmentNutritionPlanReadModel[] $segmentPlans
+     * @param SegmentNutritionPlanReadModel[]                                  $segmentPlans
      * @param list<array{name: string, quantity: int, totalCarbsInGrams: int}> $foodRecap
      */
     public function __construct(

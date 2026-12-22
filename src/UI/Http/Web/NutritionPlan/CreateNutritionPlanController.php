@@ -11,7 +11,6 @@ use App\Infrastructure\Shared\Bus\CommandBus;
 use App\Infrastructure\User\Security\UserAdapter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -26,9 +25,9 @@ final class CreateNutritionPlanController extends AbstractController
 
     public function __invoke(
         string $runnerRaceId,
-        #[CurrentUser] UserAdapter $userAdapter
-    ): RedirectResponse
-    {
+        #[CurrentUser]
+        UserAdapter $userAdapter
+    ): RedirectResponse {
         $nutritionPlanId = $this->idGenerator->generate();
         try {
             $this->commandBus->dispatch(new CreateNutritionPlanCommand(

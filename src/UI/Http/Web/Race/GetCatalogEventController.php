@@ -27,7 +27,7 @@ final class GetCatalogEventController extends AbstractController
             $this->addFlash('error', 'Le catalogue de courses est momentanément indisponible.');
         }
 
-        if ($event === null) {
+        if (null === $event) {
             return $this->redirectToRoute('app.catalog.event.list');
         }
 

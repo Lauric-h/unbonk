@@ -2,7 +2,6 @@
 
 namespace App\Application\Race\Port;
 
-
 use App\Application\Race\UseCase\GetMyRace\ReadModel\RunnerRaceDetailReadModel;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\RunnerRaceSummaryReadModel;
 

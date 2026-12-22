@@ -3,7 +3,6 @@
 namespace App\UI\Http\Web\NutritionPlan;
 
 use App\Application\NutritionPlan\Exception\NutritionPlanAccessDeniedException;
-use App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\GetMyNutritionPlanQuery;
 use App\Application\NutritionPlan\UseCase\ListMyNutritionPlans\ListMyNutritionPlansQuery;
 use App\Domain\NutritionPlan\Exception\NutritionPlanNotFoundException;
 use App\Infrastructure\Shared\Bus\QueryBus;
@@ -21,11 +20,11 @@ final class ListMyNutritionPlansController extends AbstractController
     }
 
     public function __invoke(
-        #[CurrentUser] UserAdapter $userAdapter,
-    ): Response
-    {
+        #[CurrentUser]
+        UserAdapter $userAdapter,
+    ): Response {
         try {
-            $nutritionPlans = $this->queryBus->query(new ListMyNutritionPlansQuery($userAdapter->getUser()->id,));
+            $nutritionPlans = $this->queryBus->query(new ListMyNutritionPlansQuery($userAdapter->getUser()->id));
         } catch (NutritionPlanNotFoundException) {
             throw $this->createNotFoundException('Ce plan nutrition n\'existe pas.');
         } catch (NutritionPlanAccessDeniedException) {

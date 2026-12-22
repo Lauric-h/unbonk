@@ -98,4 +98,3 @@ final readonly class GetMyRacesQueryHandler implements QueryHandlerInterface
         );
     }
 }
-

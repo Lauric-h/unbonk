@@ -4,7 +4,7 @@ namespace App\Domain\NutritionPlan\Entity;
 
 final class NutritionItem
 {
-    public const MAX_QUANTITY = 2_147_483_647;
+    public const int MAX_QUANTITY = 2_147_483_647;
     /** Doctrine owning association; assigned during aggregate mutation and hydration. */
     // @phpstan-ignore-next-line property.onlyWritten
     private SegmentNutritionPlan $segmentNutritionPlan;
@@ -13,10 +13,9 @@ final class NutritionItem
         private readonly string $id,
         private readonly string $foodCatalogId,
         private readonly string $name,
-        private readonly Carbs  $carbsPerUnit,
-        private int             $quantity,
-    )
-    {
+        private readonly Carbs $carbsPerUnit,
+        private int $quantity,
+    ) {
         if ($this->quantity < 1 || $this->quantity > self::MAX_QUANTITY) {
             throw new \DomainException(sprintf('Quantity must be between 1 and %d.', self::MAX_QUANTITY));
         }

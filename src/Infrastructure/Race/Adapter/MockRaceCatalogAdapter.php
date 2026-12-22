@@ -11,9 +11,8 @@ use App\Application\Race\ReadModel\CatalogRaceReadModel;
 
 /**
  * Mock implementation of RaceCatalogPort for development/testing.
- * TODO: Replace with real implementation
+ * TODO: Replace with real implementation.
  */
-
 final class MockRaceCatalogAdapter implements RaceCatalogPort
 {
     /**

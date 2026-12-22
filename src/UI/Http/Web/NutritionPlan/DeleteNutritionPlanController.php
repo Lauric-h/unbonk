@@ -19,14 +19,14 @@ final class DeleteNutritionPlanController extends AbstractController
     }
 
     public function __invoke(
-        #[CurrentUser] UserAdapter $userAdapter,
+        #[CurrentUser]
+        UserAdapter $userAdapter,
         string $id,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         try {
             $this->commandBus->dispatch(new DeleteNutritionPlanCommand($userAdapter->getUser()->id, $id));
         } catch (NutritionPlanAccessDeniedException $e) {
-            $this->addFlash('error', 'Error deleting nutrition plan: ' . $e->getMessage());
+            $this->addFlash('error', 'Error deleting nutrition plan: '.$e->getMessage());
         }
 
         return $this->redirectToRoute('app.nutrition_plan.list');

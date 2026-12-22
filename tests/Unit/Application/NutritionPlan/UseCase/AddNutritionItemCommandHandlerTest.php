@@ -35,10 +35,10 @@ final class AddNutritionItemCommandHandlerTest extends TestCase
         $handler(new AddNutritionItemCommand('runner', 'plan', 'segment', 'food', 2));
         $handler(new AddNutritionItemCommand('runner', 'plan', 'segment', 'food', 3));
         $items = array_values($plan->getSegmentPlan('segment')->getNutritionItems());
-        self::assertCount(1, $items);
-        self::assertSame('first', $items[0]->getId());
-        self::assertSame(5, $items[0]->getQuantity());
-        self::assertSame(125, $plan->totalCarbs()->grams);
+        $this->assertCount(1, $items);
+        $this->assertSame('first', $items[0]->getId());
+        $this->assertSame(5, $items[0]->getQuantity());
+        $this->assertSame(125, $plan->totalCarbs()->grams);
     }
 
     public function testItAddsSnapshotOfFoodToOwnedPlanSegment(): void
@@ -70,10 +70,10 @@ final class AddNutritionItemCommandHandlerTest extends TestCase
         $handler(new AddNutritionItemCommand('runner-id', 'plan-id', 'segment-id', 'food-id', 2));
 
         $items = $plan->getSegmentPlan('segment-id')->getNutritionItems();
-        self::assertCount(1, $items);
-        self::assertSame('nutrition-item-id', $items[0]->getId());
-        self::assertSame('Gel', $items[0]->getName());
-        self::assertSame(2, $items[0]->getQuantity());
-        self::assertSame(50, $items[0]->totalCarbs()->grams);
+        $this->assertCount(1, $items);
+        $this->assertSame('nutrition-item-id', $items[0]->getId());
+        $this->assertSame('Gel', $items[0]->getName());
+        $this->assertSame(2, $items[0]->getQuantity());
+        $this->assertSame(50, $items[0]->totalCarbs()->grams);
     }
 }

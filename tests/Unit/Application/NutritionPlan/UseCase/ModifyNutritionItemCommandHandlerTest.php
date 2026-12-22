@@ -27,10 +27,10 @@ final class ModifyNutritionItemCommandHandlerTest extends TestCase
         $races = $this->createMock(RunnerRaceReaderInterface::class);
         $races->method('belongsToRunner')->with('race', 'runner')->willReturn(true);
         (new UpdateNutritionItemCommandHandler($plans, $races))(new UpdateNutritionItemCommand('runner', 'plan', 'segment', 'item', 3));
-        self::assertSame(60, $plan->totalCarbs()->grams);
+        $this->assertSame(60, $plan->totalCarbs()->grams);
         (new DeleteNutritionItemCommandHandler($plans, $races))(new DeleteNutritionItemCommand('runner', 'plan', 'segment', 'item'));
-        self::assertSame(0, $plan->totalCarbs()->grams);
-        self::assertSame([], $plan->getSegmentPlan('segment')->getNutritionItems());
+        $this->assertSame(0, $plan->totalCarbs()->grams);
+        $this->assertSame([], $plan->getSegmentPlan('segment')->getNutritionItems());
     }
 
     public function testUpdateRejectsInvalidQuantity(): void
@@ -54,7 +54,7 @@ final class ModifyNutritionItemCommandHandlerTest extends TestCase
         $races = $this->createMock(RunnerRaceReaderInterface::class);
         $races->method('belongsToRunner')->willReturn(true);
         $this->expectException(\DomainException::class);
-        (new UpdateNutritionItemCommandHandler($plans, $races))(new UpdateNutritionItemCommand('runner', 'plan', 'segment', 'item', \App\Domain\NutritionPlan\Entity\NutritionItem::MAX_QUANTITY + 1));
+        (new UpdateNutritionItemCommandHandler($plans, $races))(new UpdateNutritionItemCommand('runner', 'plan', 'segment', 'item', NutritionItem::MAX_QUANTITY + 1));
     }
 
     public function testUpdateRejectsAnotherRunnersPlan(): void

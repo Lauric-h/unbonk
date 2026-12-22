@@ -19,17 +19,17 @@ final class ListFoodQueryHandlerTest extends TestCase
     public function testPaginatedFoodsCountAndApplyFilters(): void
     {
         $repository = $this->createMock(FoodsCatalog::class);
-        $repository->expects(self::once())->method('count')
+        $repository->expects($this->once())->method('count')
             ->with('brand-id', 'gel', IngestionType::Liquid)->willReturn(101);
-        $repository->expects(self::once())->method('getAll')
+        $repository->expects($this->once())->method('getAll')
             ->with('brand-id', 'gel', IngestionType::Liquid, 50, 100)->willReturn([]);
 
         $result = (new ListFoodQueryHandler($repository))(new ListFoodQuery('brand-id', 'gel', IngestionType::Liquid, 99));
-        self::assertNotNull($result->pagination);
-        self::assertSame(101, $result->pagination->total);
-        self::assertSame(3, $result->pagination->page);
-        self::assertSame(3, $result->pagination->totalPages);
-        self::assertSame(100, $result->pagination->offset);
+        $this->assertInstanceOf(\App\Application\Shared\Pagination::class, $result->pagination);
+        $this->assertSame(101, $result->pagination->total);
+        $this->assertSame(3, $result->pagination->page);
+        $this->assertSame(3, $result->pagination->totalPages);
+        $this->assertSame(100, $result->pagination->offset);
     }
 
     public function testListAllFood(): void

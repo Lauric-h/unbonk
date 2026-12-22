@@ -26,21 +26,21 @@ final class CreateNutritionPlanCommandHandlerTest extends TestCase
             new SegmentReadModel('segment-2', 2, $this->checkpoint('from-2'), $this->checkpoint('to-2'), 100, 1, 0),
         ]);
         $races = $this->createMock(RunnerRaceReaderInterface::class);
-        $races->expects(self::once())->method('get')->with('race-id')->willReturn($race);
+        $races->expects($this->once())->method('get')->with('race-id')->willReturn($race);
         $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
-        $plans->expects(self::once())->method('existsForRunnerRace')->with('race-id')->willReturn(false);
-        $plans->expects(self::once())->method('add')->with(self::callback(function (NutritionPlan $plan): bool {
-            self::assertSame('plan-id', $plan->getId());
-            self::assertSame('Nutrition Plan for Event - Race', $plan->getName());
-            self::assertSame(['segment-1', 'segment-2'], array_map(
+        $plans->expects($this->once())->method('existsForRunnerRace')->with('race-id')->willReturn(false);
+        $plans->expects($this->once())->method('add')->with(self::callback(function (NutritionPlan $plan): bool {
+            $this->assertSame('plan-id', $plan->getId());
+            $this->assertSame('Nutrition Plan for Event - Race', $plan->getName());
+            $this->assertSame(['segment-1', 'segment-2'], array_map(
                 static fn ($segment): string => $segment->getSegmentId(),
                 $plan->getSegmentPlans(),
             ));
-            self::assertSame(['segment-plan-1', 'segment-plan-2'], array_map(
+            $this->assertSame(['segment-plan-1', 'segment-plan-2'], array_map(
                 static fn ($segment): string => $segment->getId(),
                 $plan->getSegmentPlans(),
             ));
-            self::assertSame([1, 2], array_map(
+            $this->assertSame([1, 2], array_map(
                 static fn ($segment): int => $segment->getPosition(),
                 $plan->getSegmentPlans(),
             ));
@@ -48,7 +48,7 @@ final class CreateNutritionPlanCommandHandlerTest extends TestCase
             return true;
         }));
         $ids = $this->createMock(IdGeneratorInterface::class);
-        $ids->expects(self::exactly(2))->method('generate')->willReturnOnConsecutiveCalls('segment-plan-1', 'segment-plan-2');
+        $ids->expects($this->exactly(2))->method('generate')->willReturnOnConsecutiveCalls('segment-plan-1', 'segment-plan-2');
 
         (new CreateNutritionPlanCommandHandler($races, $plans, $ids))(
             new CreateNutritionPlanCommand('runner-id', 'race-id', 'plan-id'),
@@ -58,7 +58,7 @@ final class CreateNutritionPlanCommandHandlerTest extends TestCase
     public function testRejectsRaceOwnedByAnotherRunner(): void
     {
         $races = $this->createMock(RunnerRaceReaderInterface::class);
-        $races->expects(self::once())->method('get')->with('race-id')->willReturn($this->race('other-runner', []));
+        $races->expects($this->once())->method('get')->with('race-id')->willReturn($this->race('other-runner', []));
         $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
         $ids = $this->createMock(IdGeneratorInterface::class);
 
@@ -71,9 +71,9 @@ final class CreateNutritionPlanCommandHandlerTest extends TestCase
     public function testRejectsDuplicatePlan(): void
     {
         $races = $this->createMock(RunnerRaceReaderInterface::class);
-        $races->expects(self::once())->method('get')->with('race-id')->willReturn($this->race('runner-id', []));
+        $races->expects($this->once())->method('get')->with('race-id')->willReturn($this->race('runner-id', []));
         $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
-        $plans->expects(self::once())->method('existsForRunnerRace')->with('race-id')->willReturn(true);
+        $plans->expects($this->once())->method('existsForRunnerRace')->with('race-id')->willReturn(true);
         $ids = $this->createMock(IdGeneratorInterface::class);
 
         $this->expectException(NutritionPlanAlreadyExistsException::class);
@@ -85,7 +85,16 @@ final class CreateNutritionPlanCommandHandlerTest extends TestCase
     private function race(string $runnerId, array $segments): RunnerRaceDetailReadModel
     {
         return new RunnerRaceDetailReadModel(
-            'race-id', $runnerId, 'Race', 'Event', new \DateTimeImmutable(), 'Location', 1000, 10, 5, $segments,
+            'race-id',
+            $runnerId,
+            'Race',
+            'Event',
+            new \DateTimeImmutable(),
+            'Location',
+            1000,
+            10,
+            5,
+            $segments,
         );
     }
 

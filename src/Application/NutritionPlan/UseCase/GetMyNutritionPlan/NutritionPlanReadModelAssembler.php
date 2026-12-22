@@ -27,10 +27,7 @@ final class NutritionPlanReadModelAssembler
         $foodRecap = [];
         foreach ($plan->getSegmentPlans() as $segmentPlan) {
             $segment = $segmentsById[$segmentPlan->getSegmentId()]
-                ?? throw new \RuntimeException(sprintf(
-                    'Segment "%s" referenced by nutrition plan not found in race.',
-                    $segmentPlan->getSegmentId(),
-                ));
+                ?? throw new \RuntimeException(sprintf('Segment "%s" referenced by nutrition plan not found in race.', $segmentPlan->getSegmentId()));
             foreach ($segmentPlan->getNutritionItems() as $item) {
                 $foodId = $item->getFoodCatalogId();
                 if (!isset($foodRecap[$foodId])) {

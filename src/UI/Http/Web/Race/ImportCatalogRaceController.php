@@ -6,7 +6,6 @@ use App\Application\Race\Exception\CatalogRaceNotFoundException;
 use App\Application\Race\Exception\RaceAlreadyImportedException;
 use App\Application\Race\Exception\RaceCatalogUnavailableException;
 use App\Application\Race\UseCase\ImportRace\ImportRaceCommand;
-use App\Domain\User\Entity\User;
 use App\Infrastructure\Shared\Bus\CommandBus;
 use App\Infrastructure\User\Security\UserAdapter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -22,18 +21,17 @@ final class ImportCatalogRaceController extends AbstractController
     }
 
     public function __invoke(
-        #[CurrentUser] UserAdapter $user,
+        #[CurrentUser]
+        UserAdapter $user,
         string $eventId,
         string $raceId,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         try {
             $this->commandBus->dispatch(new ImportRaceCommand(
                 runnerId: $user->getUser()->id,
                 eventId: $eventId,
                 raceId: $raceId
             ));
-
         } catch (RaceAlreadyImportedException) {
             $this->addFlash('error', 'La course a déjà été importée.');
 

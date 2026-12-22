@@ -34,11 +34,11 @@ final class RunnerRaceTest extends TestCase
             segmentIdGenerator: static fn (int $position): string => 'segment-'.$position,
         );
 
-        self::assertSame(['start', 'aid', 'finish'], array_map(
+        $this->assertSame(['start', 'aid', 'finish'], array_map(
             static fn (Checkpoint $checkpoint): string => $checkpoint->getId(),
             $race->checkpoints(),
         ));
-        self::assertSame(50, $race->segments()[0]->distanceInMeters());
+        $this->assertSame(50, $race->segments()[0]->distanceInMeters());
     }
 
     private function checkpoint(

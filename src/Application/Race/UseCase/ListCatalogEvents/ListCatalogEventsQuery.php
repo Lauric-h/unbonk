@@ -6,5 +6,4 @@ use App\Domain\Shared\Bus\QueryInterface;
 
 final class ListCatalogEventsQuery implements QueryInterface
 {
-
 }

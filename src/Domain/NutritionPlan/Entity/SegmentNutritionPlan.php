@@ -21,7 +21,7 @@ final class SegmentNutritionPlan
     public function __construct(
         private readonly string $id,
         private readonly string $segmentId,
-        private readonly int    $position,
+        private readonly int $position,
         ?Carbs $targetCarbs = null,
     ) {
         $this->targetCarbsGrams = $targetCarbs?->grams;

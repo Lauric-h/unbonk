@@ -21,10 +21,10 @@ final class GetMyRaceController extends AbstractController
     }
 
     public function __invoke(
-        #[CurrentUser] UserAdapter $user,
+        #[CurrentUser]
+        UserAdapter $user,
         string $id,
-    ): Response
-    {
+    ): Response {
         try {
             $nutritionPlanId = $this->queryBus->query(new GetMyNutritionPlanForRaceQuery(
                 runnerId: $user->getUser()->id,

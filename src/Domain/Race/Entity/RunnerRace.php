@@ -37,8 +37,8 @@ class RunnerRace
     }
 
     /**
-     * @param Checkpoint[]           $checkpoints     Doivent être fournis triés ou non — l'ordre
-     *                                                 est recalculé en interne sur distanceFromStart
+     * @param Checkpoint[]          $checkpoints        Doivent être fournis triés ou non — l'ordre
+     *                                                  est recalculé en interne sur distanceFromStart
      * @param callable(int): string $segmentIdGenerator Fournit un ID par segment (position)
      */
     public static function import(
@@ -188,6 +188,7 @@ class RunnerRace
 
     /**
      * @param Checkpoint[] $checkpoints
+     *
      * @return Checkpoint[]
      */
     private static function orderByDistance(array $checkpoints): array
@@ -201,8 +202,9 @@ class RunnerRace
     }
 
     /**
-     * @param Checkpoint[]           $orderedCheckpoints
+     * @param Checkpoint[]          $orderedCheckpoints
      * @param callable(int): string $segmentIdGenerator
+     *
      * @return Segment[]
      */
     private static function buildSegments(array $orderedCheckpoints, callable $segmentIdGenerator): array

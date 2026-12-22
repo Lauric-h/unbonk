@@ -12,6 +12,7 @@ use App\Infrastructure\Shared\Bus\QueryBus;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -27,7 +28,11 @@ final readonly class NutritionPlanMutationResponse
     {
         if ('true' !== $request->headers->get('HX-Request')) {
             if (null !== $error) {
-                $request->getSession()->getFlashBag()->add('error', $error);
+                $session = $request->getSession();
+                if (!$session instanceof FlashBagAwareSessionInterface) {
+                    throw new \LogicException('Flash messages require a flash-aware session.');
+                }
+                $session->getFlashBag()->add('error', $error);
             }
 
             return new RedirectResponse($this->urls->generate('app.nutrition_plan.get', ['nutritionPlanId' => $planId]));

@@ -11,11 +11,9 @@ use App\Domain\Race\Entity\Cutoff;
 
 final readonly class CheckpointFactory
 {
-
     public function __construct(private IdGeneratorInterface $idGenerator)
     {
     }
-
 
     /**
      * @return Checkpoint[]

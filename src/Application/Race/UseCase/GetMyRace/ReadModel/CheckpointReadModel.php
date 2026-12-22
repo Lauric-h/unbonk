@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Application\Race\UseCase\GetMyRace\ReadModel;
+
 final readonly class CheckpointReadModel
 {
     public function __construct(
