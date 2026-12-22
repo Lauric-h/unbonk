@@ -12,8 +12,8 @@ stan:
 cs-fix:
 	$(PHP) vendor/bin/php-cs-fixer fix --verbose --diff --show-progress=dots
 
-tests:
-	$(PHP) vendor/bin/phpunit tests/Unit
+unit-tests:
+	$(PHP) vendor/bin/phpunit --exclude-group=integration
 
 migrate:
 	$(PHP) bin/console do:mi:mi --no-interaction --allow-no-migration

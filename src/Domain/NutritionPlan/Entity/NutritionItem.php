@@ -16,9 +16,7 @@ final class NutritionItem
         private readonly Carbs $carbsPerUnit,
         private int $quantity,
     ) {
-        if ($this->quantity < 1 || $this->quantity > self::MAX_QUANTITY) {
-            throw new \DomainException(sprintf('Quantity must be between 1 and %d.', self::MAX_QUANTITY));
-        }
+        self::assertValidQuantity($this->quantity);
     }
 
     /** @internal Appelé uniquement par SegmentNutritionPlan::addFoodItem(). */
@@ -54,11 +52,15 @@ final class NutritionItem
 
     public function changeQuantity(int $quantity): void
     {
-        if ($quantity < 1) {
-            throw new \DomainException('Quantity must be at least 1.');
-        }
-
+        self::assertValidQuantity($quantity);
         $this->quantity = $quantity;
+    }
+
+    private static function assertValidQuantity(int $quantity): void
+    {
+        if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
+            throw new \DomainException(sprintf('Quantity must be between 1 and %d.', self::MAX_QUANTITY));
+        }
     }
 
     public function totalCarbs(): Carbs
