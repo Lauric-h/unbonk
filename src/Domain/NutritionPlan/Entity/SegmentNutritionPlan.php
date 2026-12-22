@@ -22,10 +22,13 @@ final class SegmentNutritionPlan
         private readonly string $id,
         private readonly string $segmentId,
         private readonly int    $position,
-        private ?Carbs          $targetCarbs = null,
+        ?Carbs $targetCarbs = null,
     ) {
+        $this->targetCarbsGrams = $targetCarbs?->grams;
         $this->nutritionItems = new ArrayCollection();
     }
+
+    private ?int $targetCarbsGrams = null;
 
     public function getId(): string
     {
@@ -44,7 +47,9 @@ final class SegmentNutritionPlan
 
     public function getTargetCarbs(): ?Carbs
     {
-        return $this->targetCarbs;
+        return null === $this->targetCarbsGrams
+            ? null
+            : Carbs::fromGrams($this->targetCarbsGrams);
     }
 
     /** @internal Appelé uniquement par NutritionPlan::create(). */
@@ -55,7 +60,7 @@ final class SegmentNutritionPlan
 
     public function setTargetCarbs(?Carbs $targetCarbs): void
     {
-        $this->targetCarbs = $targetCarbs;
+        $this->targetCarbsGrams = $targetCarbs?->grams;
     }
 
     /**

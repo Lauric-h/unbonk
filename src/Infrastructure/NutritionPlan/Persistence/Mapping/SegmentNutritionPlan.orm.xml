@@ -13,7 +13,7 @@
         <field name="segmentId" type="string" length="36" column="segment_id"/>
         <field name="position" type="integer"/>
 
-        <embedded name="targetCarbs" class="App\Domain\NutritionPlan\Entity\Carbs" use-column-prefix="false"/>
+        <field name="targetCarbsGrams" type="integer" column="grams" nullable="true"/>
 
         <many-to-one field="nutritionPlan" target-entity="App\Domain\NutritionPlan\Entity\NutritionPlan" inversed-by="segmentPlans">
             <join-column name="nutrition_plan_id" referenced-column-name="id" nullable="false" on-delete="CASCADE"/>
