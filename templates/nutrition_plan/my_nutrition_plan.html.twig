@@ -5,15 +5,24 @@
 {% block body %}
     <h1>{{ nutrition_plan.name }}</h1>
     <p>{{ nutrition_plan.eventName }} — {{ nutrition_plan.raceName }}</p>
+    <ul>
+        <li>Date : {{ nutrition_plan.raceStartDateTime|date('d/m/Y H:i') }}</li>
+        <li>Lieu : {{ nutrition_plan.location }}</li>
+        <li>Distance : {{ (nutrition_plan.distance / 1000)|number_format(1, ',', ' ') }} km</li>
+        <li>D+ : {{ nutrition_plan.ascent }} m</li>
+        <li>D- : {{ nutrition_plan.descent }} m</li>
+    </ul>
     <p>Total : <strong>{{ nutrition_plan.totalCarbsInGrams }} g de glucides</strong></p>
-
-    <h2>Segments</h2>
     <ol>
         {% for segment in nutrition_plan.segmentPlans %}
             <li>
                 <strong>{{ segment.fromCheckpointName }} → {{ segment.toCheckpointName }}</strong>
                 — {{ (segment.distanceInMeters / 1000)|number_format(1, ',', ' ') }} km
+                — D+ {{ segment.ascent }} m / D- {{ segment.descent }} m
                 — {{ segment.totalCarbsInGrams }} g
+                {% if segment.cutoffAt is not null %}
+                    — Cutoff : {{ segment.cutoffAt|date('d/m/Y H:i') }}
+                {% endif %}
 
                 <ul>
                     {% for item in segment.nutritionItems %}

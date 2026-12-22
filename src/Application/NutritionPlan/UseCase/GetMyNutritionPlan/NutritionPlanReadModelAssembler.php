@@ -26,6 +26,10 @@ final class NutritionPlanReadModelAssembler
             raceName: $race->name,
             eventName: $race->eventName,
             raceStartDateTime: $race->startDateTime,
+            location: $race->location,
+            distance: $race->distance,
+            ascent: $race->ascent,
+            descent: $race->descent,
             totalCarbsInGrams: $plan->totalCarbs()->grams,
             segmentPlans: array_map(
                 fn (SegmentNutritionPlan $segmentPlan) => $this->assembleSegment($segmentPlan, $segmentsById),

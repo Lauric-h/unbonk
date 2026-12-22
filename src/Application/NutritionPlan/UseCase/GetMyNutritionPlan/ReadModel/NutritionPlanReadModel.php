@@ -13,6 +13,10 @@ final class NutritionPlanReadModel
         public string $raceName,
         public string $eventName,
         public \DateTimeImmutable $raceStartDateTime,
+        public string $location,
+        public int $distance,
+        public int $ascent,
+        public int $descent,
         public int $totalCarbsInGrams,
         public array $segmentPlans,
     ) {
