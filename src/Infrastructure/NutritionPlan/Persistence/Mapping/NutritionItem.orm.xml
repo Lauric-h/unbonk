@@ -23,7 +23,7 @@
         -->
         <embedded name="carbsPerUnit" class="App\Domain\NutritionPlan\Entity\Carbs" use-column-prefix="true" column-prefix="carbs_per_unit_"/>
 
-        <many-to-one field="segmentNutritionPlan" target-entity="App\Domain\NutritionPlan\Entity\SegmentNutritionPlan">
+        <many-to-one field="segmentNutritionPlan" target-entity="App\Domain\NutritionPlan\Entity\SegmentNutritionPlan" inversed-by="nutritionItems">
             <join-column name="segment_nutrition_plan_id" referenced-column-name="id" nullable="false" on-delete="CASCADE"/>
         </many-to-one>
 

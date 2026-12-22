@@ -4,6 +4,7 @@ namespace App\UI\Http\Web\NutritionPlan;
 
 use App\Application\NutritionPlan\Exception\NutritionPlanAccessDeniedException;
 use App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\GetMyNutritionPlanQuery;
+use App\Application\Food\UseCase\ListFood\ListFoodQuery;
 use App\Domain\NutritionPlan\Exception\NutritionPlanNotFoundException;
 use App\Infrastructure\Shared\Bus\QueryBus;
 use App\Infrastructure\User\Security\UserAdapter;
@@ -37,6 +38,7 @@ final class GetMyNutritionPlanController extends AbstractController
 
         return $this->render('nutrition_plan/my_nutrition_plan.html.twig', [
             'nutrition_plan' => $nutritionPlan,
+            'foods' => $this->queryBus->query(new ListFoodQuery()),
         ]);
     }
 }

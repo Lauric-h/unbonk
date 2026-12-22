@@ -1,14 +1,15 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Marques{% endblock %}
 
 {% block body %}
-    <h1>LIST BRANDS</h1>
-
+    <h1>Marques</h1>
+    <p><a href="{{ url('app.brand.create') }}">Ajouter une marque</a></p>
     <ul>
         {% for brand in list.brands %}
-            <li>
-                <a href="{{ url('app.brand.get', {id: brand.id}) }}">{{ brand.name }}</a>
-            </li>
+            <li><a href="{{ url('app.brand.get', {id: brand.id}) }}">{{ brand.name }}</a></li>
+        {% else %}
+            <li>Aucune marque.</li>
         {% endfor %}
     </ul>
 {% endblock %}

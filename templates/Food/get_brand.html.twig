@@ -1,12 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block body %}
-<h1>BRAND {{ brand.name }}</h1>
+{% block title %}{{ brand.name }}{% endblock %}
 
+{% block body %}
+    <h1>{{ brand.name }}</h1>
+    <p><a href="{{ url('app.brand.food.add', {id: brand.id}) }}">Ajouter un aliment</a></p>
     <ul>
-    {% for food in foods.foods %}
-        <li><a href="{{ url('app.food.get', {'id': food.id}) }}">{{ food.name }}</a></li>
-    {% endfor %}
+        {% for food in foods.foods %}
+            <li>
+                <a href="{{ url('app.food.get', {id: food.id}) }}">{{ food.name }}</a>
+                — {{ food.carbs }} g de glucides
+            </li>
+        {% else %}
+            <li>Aucun aliment.</li>
+        {% endfor %}
     </ul>
 {% endblock %}
-

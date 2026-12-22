@@ -12,7 +12,7 @@
 
         <field name="position" type="integer"/>
 
-        <many-to-one field="runnerRace" target-entity="App\Domain\Race\Entity\RunnerRace">
+        <many-to-one field="runnerRace" target-entity="App\Domain\Race\Entity\RunnerRace" inversed-by="segments">
             <join-column name="runner_race_id" referenced-column-name="id" nullable="false" on-delete="CASCADE"/>
         </many-to-one>
 

@@ -3,14 +3,16 @@
 {% block title %}Catalogue de courses{% endblock %}
 
 {% block body %}
+    <h1>Catalogue de courses</h1>
+
     <ul>
         {% for event in events %}
             <li>
-                <a href="{{ url('app.catalog.event.races', {eventId: event.id}) }}">
-                    {{ event.name}}
-                </a>
+                <a href="{{ url('app.catalog.event.races', {eventId: event.id}) }}">{{ event.name }}</a>
+                — {{ event.races|length }} course(s)
             </li>
-            <li>Nb de courses {{ event.races|length }}</li>
+        {% else %}
+            <li>Aucun événement disponible.</li>
         {% endfor %}
     </ul>
 {% endblock %}

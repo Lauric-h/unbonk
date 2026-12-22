@@ -2,25 +2,32 @@
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-        {% endblock %}
+        <title>{% block title %}Unbonk{% endblock %}</title>
+        {% block stylesheets %}{% endblock %}
+        {% block javascripts %}{% endblock %}
     </head>
     <body>
         {% if app.user %}
             <nav style="border-bottom: 1px solid #ccc; padding: 10px; margin-bottom: 20px;">
-                <strong>Unbonk</strong> | 
+                <strong>Unbonk</strong>
+                <a href="{{ url('app.catalog.event.list') }}">Catalogue courses</a> |
+                <a href="{{ url('app.my_races.list') }}">Mes courses</a> |
+                <a href="{{ url('app.nutrition_plan.list') }}">Plans nutrition</a> |
+                <a href="{{ url('app.food.list') }}">Aliments</a> |
+                <a href="{{ url('app.brand.list') }}">Marques</a>
                 <span style="float: right;">
                     Connecté : {{ app.user.getUser().username }} |
                     <a href="{{ url('_logout_main') }}">Déconnexion</a>
                 </span>
             </nav>
         {% endif %}
-        
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <p><strong>{{ type|capitalize }} :</strong> {{ message }}</p>
+            {% endfor %}
+        {% endfor %}
+
         {% block body %}{% endblock %}
     </body>
 </html>

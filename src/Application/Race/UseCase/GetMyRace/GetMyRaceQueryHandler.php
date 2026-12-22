@@ -18,7 +18,7 @@ final readonly class GetMyRaceQueryHandler implements QueryHandlerInterface
         $race = $this->runnerRaceReader->get($query->raceId);
 
         if ($query->runnerId !== $race->runnerId) {
-            throw new RunnerRaceAccessDeniedException();
+            throw new RunnerRaceAccessDeniedException($query->raceId, $query->runnerId);
         }
 
         return $race;

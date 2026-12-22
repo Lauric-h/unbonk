@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\User\Security\Voter;
 
 use App\Domain\NutritionPlan\Entity\NutritionPlan;
+use App\Domain\Race\Repository\RunnerRaceRepositoryInterface;
 use App\Domain\User\Entity\User;
 use App\Infrastructure\User\Security\UserAdapter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -16,8 +17,12 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  *
  * @extends Voter<string, NutritionPlan>
  */
-class NutritionPlanVoter extends Voter
+final class NutritionPlanVoter extends Voter
 {
+    public function __construct(private readonly RunnerRaceRepositoryInterface $runnerRaceRepository)
+    {
+    }
+
     // Only one role for now
     public const string EDIT = 'EDIT';
 
@@ -49,6 +54,6 @@ class NutritionPlanVoter extends Voter
 
     private function canAccess(NutritionPlan $nutritionPlan, User $user): bool
     {
-        return $nutritionPlan->race->runnerId === $user->id;
+        return $this->runnerRaceRepository->belongsToRunner($nutritionPlan->getRunnerRaceId(), $user->id);
     }
 }

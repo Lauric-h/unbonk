@@ -42,7 +42,7 @@ final readonly class ImportRaceCommandHandler implements CommandHandlerInterface
             startDateTime: $catalogRace->startDateTime,
             location: $catalogRace->startLocation,
             checkpoints: $checkpoints,
-            segmentIdGenerator: fn () => $this->idGenerator->generate(),
+            segmentIdGenerator: fn (int $position): string => $this->idGenerator->generate(),
         );
 
         $this->runnerRaceRepository->add($runnerRace);

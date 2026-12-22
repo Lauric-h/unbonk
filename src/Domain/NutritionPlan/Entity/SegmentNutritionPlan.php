@@ -14,6 +14,8 @@ final class SegmentNutritionPlan
      */
     private Collection $nutritionItems;
 
+    /** Doctrine owning association; assigned during aggregate construction and hydration. */
+    // @phpstan-ignore-next-line property.onlyWritten
     private NutritionPlan $nutritionPlan;
 
     public function __construct(

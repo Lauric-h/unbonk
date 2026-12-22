@@ -9,7 +9,7 @@ final readonly class CheckpointReadModel
         public string $location,
         public int $distanceFromStart,
         public bool $assistanceAllowed,
-        public ?\DateTimeImmutable $cutoffAt,
+        public \DateTimeImmutable $cutoffAt,
     ) {
     }
 }

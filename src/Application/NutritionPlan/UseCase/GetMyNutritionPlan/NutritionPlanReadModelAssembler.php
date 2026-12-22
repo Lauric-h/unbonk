@@ -6,6 +6,7 @@ use App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\ReadModel\Nutrition
 use App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\ReadModel\NutritionPlanReadModel;
 use App\Application\NutritionPlan\UseCase\GetMyNutritionPlan\ReadModel\SegmentNutritionPlanReadModel;
 use App\Application\Race\UseCase\GetMyRace\ReadModel\RunnerRaceDetailReadModel;
+use App\Application\Race\UseCase\GetMyRace\ReadModel\SegmentReadModel;
 use App\Domain\NutritionPlan\Entity\NutritionItem;
 use App\Domain\NutritionPlan\Entity\NutritionPlan;
 use App\Domain\NutritionPlan\Entity\SegmentNutritionPlan;
@@ -34,7 +35,7 @@ final class NutritionPlanReadModelAssembler
     }
 
     /**
-     * @param array<string, object> $segmentsById
+     * @param array<string, SegmentReadModel> $segmentsById
      */
     private function assembleSegment(SegmentNutritionPlan $segmentPlan, array $segmentsById): SegmentNutritionPlanReadModel
     {

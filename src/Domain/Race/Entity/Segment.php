@@ -6,6 +6,8 @@ namespace App\Domain\Race\Entity;
 
 class Segment
 {
+    /** Doctrine association; assigned during import and hydration. */
+    // @phpstan-ignore-next-line property.onlyWritten
     private RunnerRace $runnerRace;
 
     public function __construct(
@@ -57,7 +59,7 @@ class Segment
         return $this->toCheckpoint->getDescentFromStart() - $this->fromCheckpoint->getDescentFromStart();
     }
 
-    public function cutoff(): ?Cutoff
+    public function cutoff(): Cutoff
     {
         return $this->toCheckpoint->getCutoff();
     }

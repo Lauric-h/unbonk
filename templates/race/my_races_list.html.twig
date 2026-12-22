@@ -1,12 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes courses importées{% endblock %}
+{% block title %}Mes courses{% endblock %}
 
 {% block body %}
-
+    <h1>Mes courses importées</h1>
     <ul>
         {% for race in races %}
-            <li><a href="{{ url('app.my_races.show', {id: race.id}) }}">{{ race.name }} - {{ race.distance / 1000}} km</a></li>
+            <li>
+                <a href="{{ url('app.my_races.show', {id: race.id}) }}">{{ race.name }}</a>
+                — {{ (race.distance / 1000)|number_format(1, ',', ' ') }} km
+            </li>
+        {% else %}
+            <li>Aucune course importée. <a href="{{ url('app.catalog.event.list') }}">Ouvrir le catalogue</a>.</li>
         {% endfor %}
     </ul>
 {% endblock %}

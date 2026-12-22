@@ -6,6 +6,8 @@ namespace App\Domain\Race\Entity;
 
 class Checkpoint
 {
+    /** Doctrine association; assigned during import and hydration. */
+    // @phpstan-ignore-next-line property.onlyWritten
     private RunnerRace $runnerRace;
 
     public function __construct(

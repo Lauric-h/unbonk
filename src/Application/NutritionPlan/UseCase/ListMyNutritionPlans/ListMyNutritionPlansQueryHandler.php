@@ -36,7 +36,7 @@ final readonly class ListMyNutritionPlansQueryHandler implements QueryHandlerInt
                 name: $plan->getName(),
                 raceName: $runnerRace->name,
                 raceStartDateTime: $runnerRace->startDateTime,
-                totalCarbsInGrams: $plan->totalCarbs()?->grams,
+                totalCarbsInGrams: $plan->totalCarbs()->grams,
             );
         }
 

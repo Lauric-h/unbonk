@@ -3,17 +3,20 @@
 {% block title %}Plans de nutrition{% endblock %}
 
 {% block body %}
-<h1>Liste</h1>
+    <h1>Plans de nutrition</h1>
     <ul>
-    {% for np in nutrition_plans %}
-       <div>
-        {{ np.name }}
-       </div>
-        <form action="{{ url('app.nutrition_plan.delete', {id: np.id}) }}" method="post">
-            <input type="hidden" name="_method" value="DELETE">
-            <button type="submit">delete</button>
-        </form>
-    {% endfor %}
+        {% for plan in nutrition_plans %}
+            <li>
+                <a href="{{ url('app.nutrition_plan.get', {nutritionPlanId: plan.id}) }}">
+                    {{ plan.name }} — {{ plan.raceName }}
+                </a>
+                — {{ plan.totalCarbsInGrams }} g de glucides
+                <form action="{{ url('app.nutrition_plan.delete', {id: plan.id}) }}" method="post" style="display: inline;">
+                    <button type="submit">Supprimer</button>
+                </form>
+            </li>
+        {% else %}
+            <li>Aucun plan. Importez une course pour commencer.</li>
+        {% endfor %}
     </ul>
-
 {% endblock %}

@@ -20,6 +20,16 @@ class DoctrineNutritionPlanRepository extends ServiceEntityRepository implements
         parent::__construct($registry, NutritionPlan::class);
     }
 
+    public function get(mixed $id): NutritionPlan
+    {
+        $plan = $this->find($id);
+        if (null === $plan) {
+            throw new \App\Domain\NutritionPlan\Exception\NutritionPlanNotFoundException((string) $id);
+        }
+
+        return $plan;
+    }
+
     public function existsForRunnerRace(string $runnerRaceId): bool
     {
         $result = $this->createQueryBuilder('qb')

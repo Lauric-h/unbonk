@@ -5,6 +5,7 @@ namespace App\Application\NutritionPlan\UseCase\CreateNutritionPlan;
 use App\Application\NutritionPlan\Exception\NutritionPlanAlreadyExistsException;
 use App\Application\Race\Exception\RunnerRaceAccessDeniedException;
 use App\Application\Race\Port\RunnerRaceReaderInterface;
+use App\Application\Race\UseCase\GetMyRace\ReadModel\SegmentReadModel;
 use App\Application\Shared\IdGeneratorInterface;
 use App\Domain\NutritionPlan\Entity\NutritionPlan;
 use App\Domain\NutritionPlan\Repository\NutritionPlanRepositoryInterface;
@@ -31,7 +32,7 @@ final readonly class CreateNutritionPlanCommandHandler implements CommandHandler
         }
 
         $orderedSegmentIds = array_map(
-            static fn ($segment) => $segment->id,
+            static fn (SegmentReadModel $segment): string => $segment->id,
             $race->segments,
         );
 
@@ -39,7 +40,7 @@ final readonly class CreateNutritionPlanCommandHandler implements CommandHandler
             id: $this->idGenerator->generate(),
             runnerRaceId: $command->runnerRaceId,
             orderedSegmentIds: $orderedSegmentIds,
-            idGenerator: fn () => $this->idGenerator->generate(),
+            idGenerator: fn (int $position): string => $this->idGenerator->generate(),
             name: \sprintf('Nutrition Plan for %s - %s', $race->eventName, $race->name),
         );
 

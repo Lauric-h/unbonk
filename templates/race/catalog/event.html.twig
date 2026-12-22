@@ -1,16 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Catalogue de courses{% endblock %}
+{% block title %}{{ event.name }}{% endblock %}
 
 {% block body %}
+    <h1>{{ event.name }}</h1>
+    <p>{{ event.location }} — {{ event.date|date('d/m/Y') }}</p>
+
     <ul>
         {% for race in event.races %}
             <li>
-                <a href="{{ url('app.catalog.event.race', {eventId: event.id, raceId: race.id}) }}">
-                    {{ race.name}}
-                </a>
+                <strong>{{ race.name }}</strong>
+                — {{ (race.distanceInMeters / 1000)|number_format(1, ',', ' ') }} km
+                — {{ race.ascent }} m D+
+                <form action="{{ url('app.catalog.event.race.import', {eventId: event.id, raceId: race.id}) }}" method="post" style="display: inline;">
+                    <button type="submit">Importer</button>
+                </form>
             </li>
-            <li>KM {{ race.distanceInMeters / 1000 }}</li>
+        {% else %}
+            <li>Aucune course disponible.</li>
         {% endfor %}
     </ul>
 {% endblock %}

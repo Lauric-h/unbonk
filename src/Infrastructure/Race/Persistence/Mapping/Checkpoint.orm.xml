@@ -20,7 +20,7 @@
 
         <embedded name="cutoff" class="App\Domain\Race\Entity\Cutoff" use-column-prefix="false"/>
 
-        <many-to-one field="runnerRace" target-entity="App\Domain\Race\Entity\RunnerRace">
+        <many-to-one field="runnerRace" target-entity="App\Domain\Race\Entity\RunnerRace" inversed-by="checkpoints">
             <join-column name="runner_race_id" referenced-column-name="id" nullable="false" on-delete="CASCADE"/>
         </many-to-one>
     </entity>

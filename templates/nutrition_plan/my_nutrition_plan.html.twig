@@ -1,10 +1,49 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Plans de nutrition{% endblock %}
+{% block title %}{{ nutrition_plan.name }}{% endblock %}
 
 {% block body %}
-<h1>Plans de nutrition pour {{ nutrition_plan.eventName }} - {{ nutrition_plan.raceName }}</h1>
+    <h1>{{ nutrition_plan.name }}</h1>
+    <p>{{ nutrition_plan.eventName }} — {{ nutrition_plan.raceName }}</p>
+    <p>Total : <strong>{{ nutrition_plan.totalCarbsInGrams }} g de glucides</strong></p>
 
+    <h2>Segments</h2>
+    <ol>
+        {% for segment in nutrition_plan.segmentPlans %}
+            <li>
+                <strong>{{ segment.fromCheckpointName }} → {{ segment.toCheckpointName }}</strong>
+                — {{ (segment.distanceInMeters / 1000)|number_format(1, ',', ' ') }} km
+                — {{ segment.totalCarbsInGrams }} g
 
+                <ul>
+                    {% for item in segment.nutritionItems %}
+                        <li>{{ item.name }} × {{ item.quantity }} — {{ item.totalCarbsInGrams }} g</li>
+                    {% else %}
+                        <li>Aucun aliment ajouté.</li>
+                    {% endfor %}
+                </ul>
 
+                {% if foods.foods is not empty %}
+                    <form action="{{ url('app.nutrition_plan.item.add', {nutritionPlanId: nutrition_plan.id, segmentId: segment.segmentId}) }}" method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('nutrition_plan_add_item_' ~ nutrition_plan.id ~ '_' ~ segment.segmentId) }}">
+                        <label>
+                            Aliment
+                            <select name="foodId" required>
+                                {% for food in foods.foods %}
+                                    <option value="{{ food.id }}">{{ food.brandName }} — {{ food.name }} ({{ food.carbs }} g)</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            Quantité
+                            <input type="number" name="quantity" min="1" value="1" required>
+                        </label>
+                        <button type="submit">Ajouter</button>
+                    </form>
+                {% else %}
+                    <p>Aucun aliment dans le catalogue. <a href="{{ url('app.brand.list') }}">Ajouter une marque</a>.</p>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
 {% endblock %}

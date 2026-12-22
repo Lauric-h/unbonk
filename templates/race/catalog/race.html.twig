@@ -1,14 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Race{% endblock %}
+{% block title %}{{ race.name }}{% endblock %}
 
 {% block body %}
-    <div>
-        <form action="{{ url('app.catalog.event.race.import', {eventId: race.eventId, raceId: race.id}) }}" method="post">
-            <p>{{ race.name }}</p>
-            <p>{{ race.distanceInMeters / 100 }}km</p>
-            <p>{{ race.ascent }}m de dénivelé</p>
-            <button>Importer</button>
-        </form>
-    </div>
+    <h1>{{ race.name }}</h1>
+    <ul>
+        <li>Événement : {{ race.eventName }}</li>
+        <li>Distance : {{ (race.distanceInMeters / 1000)|number_format(1, ',', ' ') }} km</li>
+        <li>Dénivelé positif : {{ race.ascent }} m</li>
+        <li>Départ : {{ race.startLocation }}</li>
+    </ul>
+    <form action="{{ url('app.catalog.event.race.import', {eventId: race.eventId, raceId: race.id}) }}" method="post">
+        <button type="submit">Importer cette course</button>
+    </form>
 {% endblock %}

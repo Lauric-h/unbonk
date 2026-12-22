@@ -46,9 +46,11 @@ final class NutritionPlan
             createdAt: new \DateTimeImmutable(),
         );
 
-        foreach (array_values($orderedSegmentIds) as $position => $segmentId) {
+        $position = 0;
+        foreach ($orderedSegmentIds as $segmentId) {
+            ++$position;
             $segmentPlan = new SegmentNutritionPlan(
-                id: $idGenerator(),
+                id: $idGenerator($position),
                 segmentId: $segmentId,
                 position: $position,
             );

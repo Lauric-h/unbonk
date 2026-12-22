@@ -4,6 +4,8 @@ namespace App\Domain\NutritionPlan\Entity;
 
 final class NutritionItem
 {
+    /** Doctrine owning association; assigned during aggregate mutation and hydration. */
+    // @phpstan-ignore-next-line property.onlyWritten
     private SegmentNutritionPlan $segmentNutritionPlan;
 
     public function __construct(

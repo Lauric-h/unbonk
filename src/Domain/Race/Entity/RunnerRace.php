@@ -194,10 +194,10 @@ class RunnerRace
     {
         usort(
             $checkpoints,
-            static fn (Checkpoint $a, Checkpoint $b): int => $a->getDistanceFromStart() <=> $b->getDescentFromStart()
+            static fn (Checkpoint $a, Checkpoint $b): int => $a->getDistanceFromStart() <=> $b->getDistanceFromStart()
         );
 
-        return array_values($checkpoints);
+        return $checkpoints;
     }
 
     /**

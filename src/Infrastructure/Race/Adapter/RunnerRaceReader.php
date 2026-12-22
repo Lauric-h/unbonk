@@ -2,7 +2,6 @@
 
 namespace App\Infrastructure\Race\Adapter;
 
-use App\Application\Race\Exception\RunnerRaceNotFoundException;
 use App\Application\Race\Port\RunnerRaceReaderInterface;
 use App\Application\Race\UseCase\GetMyRace\ReadModel\CheckpointReadModel;
 use App\Application\Race\UseCase\GetMyRace\ReadModel\RunnerRaceDetailReadModel;
@@ -10,6 +9,7 @@ use App\Application\Race\UseCase\GetMyRace\ReadModel\SegmentReadModel;
 use App\Application\Race\UseCase\GetMyRaces\ReadModel\RunnerRaceSummaryReadModel;
 use App\Domain\Race\Entity\Checkpoint;
 use App\Domain\Race\Entity\RunnerRace;
+use App\Domain\Race\Entity\Segment;
 use App\Domain\Race\Repository\RunnerRaceRepositoryInterface;
 
 final readonly class RunnerRaceReader implements RunnerRaceReaderInterface
@@ -28,7 +28,7 @@ final readonly class RunnerRaceReader implements RunnerRaceReaderInterface
     private function toReadModel(RunnerRace $runnerRace): RunnerRaceDetailReadModel
     {
         $segments = array_map(
-            fn ($segment) => new SegmentReadModel(
+            fn (Segment $segment): SegmentReadModel => new SegmentReadModel(
                 id: $segment->id(),
                 position: $segment->position(),
                 fromCheckpoint: $this->toCheckpointReadModel($segment->fromCheckpoint(), $runnerRace->getStartDateTime()),
@@ -62,7 +62,7 @@ final readonly class RunnerRaceReader implements RunnerRaceReaderInterface
             location: $checkpoint->getLocation(),
             distanceFromStart: $checkpoint->getDistanceFromStart(),
             assistanceAllowed: $checkpoint->isAssistanceAllowed(),
-            cutoffAt: $checkpoint->getCutoff()?->absoluteDateTime($raceStart),
+            cutoffAt: $checkpoint->getCutoff()->absoluteDateTime($raceStart),
         );
     }
 

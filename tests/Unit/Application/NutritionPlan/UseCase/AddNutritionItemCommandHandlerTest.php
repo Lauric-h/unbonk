@@ -4,58 +4,53 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Application\NutritionPlan\UseCase;
 
-use App\Application\NutritionPlan\Port\ExternalFoodPort;
 use App\Application\NutritionPlan\UseCase\AddNutritionItem\AddNutritionItemCommand;
 use App\Application\NutritionPlan\UseCase\AddNutritionItem\AddNutritionItemCommandHandler;
-use App\Domain\NutritionPlan\DTO\ExternalNutritionItemDTO;
-use App\Domain\NutritionPlan\Entity\Segment;
-use App\Domain\NutritionPlan\Repository\SegmentsCatalog;
-use App\Tests\Unit\Fixture\NutritionPlanTestFixture;
-use App\Tests\Unit\MockIdGenerator;
+use App\Application\Race\Port\RunnerRaceReaderInterface;
+use App\Application\Shared\IdGeneratorInterface;
+use App\Domain\Food\Entity\Brand;
+use App\Domain\Food\Entity\Food;
+use App\Domain\Food\Entity\IngestionType;
+use App\Domain\Food\Repository\FoodsCatalog;
+use App\Domain\NutritionPlan\Entity\NutritionPlan;
+use App\Domain\NutritionPlan\Repository\NutritionPlanRepositoryInterface;
 use PHPUnit\Framework\TestCase;
 
 final class AddNutritionItemCommandHandlerTest extends TestCase
 {
-    public function testAddNutritionItem(): void
+    public function testItAddsSnapshotOfFoodToOwnedPlanSegment(): void
     {
-        $repository = $this->createMock(SegmentsCatalog::class);
-        $idGenerator = new MockIdGenerator('abcde');
-        $foodPort = $this->createMock(ExternalFoodPort::class);
-        $handler = new AddNutritionItemCommandHandler($repository, $idGenerator, $foodPort);
+        $plan = NutritionPlan::create(
+            id: 'plan-id',
+            runnerRaceId: 'race-id',
+            orderedSegmentIds: ['segment-id'],
+            idGenerator: static fn (int $position): string => 'segment-plan-id',
+            name: 'Plan',
+        );
+        $food = new Food('food-id', new Brand('brand-id', 'Brand'), 'Gel', 25, IngestionType::Solid, 100);
 
-        $nutritionPlan = new NutritionPlanTestFixture()->build();
-        $segment = $nutritionPlan->getSegmentByPosition(1);
-        $this->assertInstanceOf(Segment::class, $segment);
+        $plans = $this->createMock(NutritionPlanRepositoryInterface::class);
+        $plans->expects($this->once())->method('get')->with('plan-id')->willReturn($plan);
+        $plans->expects($this->once())->method('update')->with($plan);
 
-        $segmentId = $segment->id;
-        $nutritionPlanId = $nutritionPlan->id;
-        $foodId = 'externalReference';
-        $quantity = 2;
+        $races = $this->createMock(RunnerRaceReaderInterface::class);
+        $races->expects($this->once())->method('belongsToRunner')->with('race-id', 'runner-id')->willReturn(true);
 
-        $foodDTO = new ExternalNutritionItemDTO('externalReference', 'name', 40);
-        $foodPort->expects($this->once())
-            ->method('getById')
-            ->with($foodId)
-            ->willReturn($foodDTO);
+        $foods = $this->createMock(FoodsCatalog::class);
+        $foods->expects($this->once())->method('get')->with('food-id')->willReturn($food);
 
-        $repository->expects($this->once())
-            ->method('get')
-            ->with($segmentId)
-            ->willReturn($segment);
+        $ids = $this->createMock(IdGeneratorInterface::class);
+        $ids->expects($this->once())->method('generate')->willReturn('nutrition-item-id');
 
-        $repository->expects($this->once())
-            ->method('add')
-            ->with($segment);
+        $handler = new AddNutritionItemCommandHandler($plans, $races, $foods, $ids);
 
-        ($handler)(new AddNutritionItemCommand($foodId, $nutritionPlanId, $segmentId, $quantity));
+        $handler(new AddNutritionItemCommand('runner-id', 'plan-id', 'segment-id', 'food-id', 2));
 
-        // Verify the nutrition item was added
-        $this->assertCount(1, $segment->getNutritionItems());
-        $nutritionItem = $segment->getNutritionItems()->first();
-        $this->assertEquals('abcde', $nutritionItem->id);
-        $this->assertEquals('externalReference', $nutritionItem->externalReference);
-        $this->assertEquals('name', $nutritionItem->name);
-        $this->assertEquals(40, $nutritionItem->carbs->value);
-        $this->assertEquals(2, $nutritionItem->quantity->value);
+        $items = $plan->getSegmentPlan('segment-id')->getNutritionItems();
+        self::assertCount(1, $items);
+        self::assertSame('nutrition-item-id', $items[0]->getId());
+        self::assertSame('Gel', $items[0]->getName());
+        self::assertSame(2, $items[0]->getQuantity());
+        self::assertSame(50, $items[0]->totalCarbs()->grams);
     }
 }
