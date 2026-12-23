@@ -19,10 +19,7 @@
             <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,13,20,.45),rgba(8,13,20,.30)_35%,rgba(8,13,20,.45))]"></div>
         </div>
         <div class="relative z-10 mx-auto min-h-dvh w-full max-w-[1600px] px-4 py-3 sm:px-8 sm:py-6">
-            <header class="mx-2 flex min-h-11 items-center justify-between gap-3 sm:mx-6 sm:pl-[108px]">
-                <div class="flex items-center gap-2"><span class="text-[17px] font-semibold">Ligne de Crête</span><span aria-hidden="true" class="hidden h-4 border-l border-white/40 sm:block"></span><span class="text-sm">Carnet de trail</span></div>
-                {% include '_logout.html.twig' %}
-            </header>
+            {{ include('_header.html.twig') }}
             <div class="mx-6 mt-3 grid grid-cols-1 items-start gap-6 sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-x-6 lg:gap-x-9">
                 {% include '_navigation.html.twig' %}
                 <main class="min-w-0 w-full pb-28 sm:pt-[68px] sm:pb-8 xl:mx-auto xl:max-w-[1120px]">
