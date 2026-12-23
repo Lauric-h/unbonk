@@ -1,19 +1,71 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Catalogue de courses{% endblock %}
+{% block title %}Catalogue de courses · Ligne de Crête{% endblock %}
+{% block navigation %}{% endblock %}
 
 {% block body %}
-    <h1>Catalogue de courses</h1>
-
-    <ul>
-        {% for event in events %}
-            <li>
-                <a href="{{ url('app.catalog.event.races', {eventId: event.id}) }}">{{ event.name }}</a>
-                — {{ event.races|length }} course(s)
-            </li>
-        {% else %}
-            <li>Aucun événement disponible.</li>
-        {% endfor %}
-    </ul>
-    {% include '_pagination.html.twig' with {pagination: pagination, route: 'app.catalog.event.list', routeParams: {}} only %}
+    {% set months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'] %}
+    <svg aria-hidden="true" class="hidden">
+        <symbol id="catalog-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Zm-8 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></symbol>
+        <symbol id="catalog-search" viewBox="0 0 24 24"><path d="m20 20-4-4m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></symbol>
+        <symbol id="catalog-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="catalog-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    </svg>
+    <div class="race-app relative isolate min-h-dvh bg-[#121a24] font-sans text-white">
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div class="absolute -inset-2 motion-safe:animate-[landscape_50s_ease-in-out_infinite_alternate]">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG/1920px-Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" alt="" class="size-full object-cover object-[62%_center]">
+            </div>
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,13,20,.45),rgba(8,13,20,.30)_35%,rgba(8,13,20,.45))]"></div>
+        </div>
+        <div class="relative z-10 mx-auto min-h-dvh w-full max-w-[1600px] px-4 py-3 sm:px-8 sm:py-6">
+            <header class="mx-2 flex min-h-11 items-center justify-between gap-3 sm:mx-6 sm:pl-[108px]">
+                <div class="flex items-center gap-2"><span class="text-[17px] font-semibold">Ligne de Crête</span><span aria-hidden="true" class="hidden h-4 border-l border-white/40 sm:block"></span><span class="text-sm">Carnet de trail</span></div>
+                {% include '_logout.html.twig' %}
+            </header>
+            <div class="mx-6 mt-3 grid grid-cols-1 items-start gap-6 sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-x-6 lg:gap-x-9">
+                {% include '_navigation.html.twig' %}
+                <main class="min-w-0 w-full pb-28 sm:pt-[68px] sm:pb-8 xl:mx-auto xl:max-w-[1120px]">
+                    <section aria-labelledby="catalog-heading" class="rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] p-[18px] backdrop-blur-[20px]">
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-5">
+                            <div>
+                                <p class="flex items-center gap-2 text-xs font-semibold tracking-[.13em] text-white/90 uppercase"><span class="size-2 rounded-full bg-[#6B93FF]"></span>Exploration</p>
+                                <h1 id="catalog-heading" class="mt-3 text-[22px] font-semibold">Catalogue de courses</h1>
+                                <p class="mt-1 text-sm text-white/85">Trouve ton prochain trail et ajoute-le à « Mes courses ».</p>
+                            </div>
+                            <a href="{{ url('app.my_races.list') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-black/20 px-5 text-sm font-semibold hover:bg-black/40">Mes courses<svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#catalog-arrow"></use></svg></a>
+                        </div>
+                        <form method="get" action="{{ url('app.catalog.event.list') }}" class="mt-5 flex flex-col gap-2 border-b border-white/20 pb-5 sm:flex-row">
+                            <label class="relative min-w-0 flex-1"><span class="sr-only">Nom ou lieu</span><svg aria-hidden="true" class="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-white/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#catalog-search"></use></svg><input type="search" name="q" value="{{ search }}" placeholder="Nom ou lieu" class="h-11 w-full rounded-full border border-white/20 bg-black/25 px-5 pl-11 text-sm placeholder:text-white/65"></label>
+                            <label class="relative"><span class="sr-only">Distance</span><select name="distance" onchange="this.form.requestSubmit()" class="h-11 w-full appearance-none rounded-full border border-white/20 bg-[#202831] py-2 pr-11 pl-5 text-sm sm:w-[205px]"><option value="">Toutes distances</option>{% for option in result.distances %}<option value="{{ option }}" {% if option == distance %}selected{% endif %}>{% if option % 1000 == 0 %}{{ (option / 1000)|number_format(0, ',', ' ') }}{% else %}{{ (option / 1000)|number_format(1, ',', ' ') }}{% endif %} km</option>{% endfor %}</select><svg aria-hidden="true" class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></label>
+                        </form>
+                        <div class="mt-5 flex items-center justify-between gap-3 px-1">
+                            <h2 class="text-[15px] font-semibold">Courses à venir</h2>
+                            <p aria-live="polite" class="text-sm">{{ result.pagination.total }} {{ result.pagination.total == 1 ? 'course' : 'courses' }}</p>
+                        </div>
+                        <ul class="mt-3 grid list-none gap-2.5 p-0">
+                            {% for card in result.races %}
+                                {% set race = card.race %}
+                                <li>
+                                    <article class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-[28px] border border-white/[.18] bg-[rgba(16,20,24,.76)] p-4 backdrop-blur-[20px] transition-transform duration-200 hover:-translate-y-1 hover:bg-[rgba(20,23,26,.54)] sm:grid-cols-[76px_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-[18px] lg:grid-cols-[58px_minmax(0,1fr)_70px_84px_84px_96px_38px]">
+                                        <time datetime="{{ race.startDateTime|date('c') }}" class="grid min-w-[64px] justify-items-center border-r border-white/20 pr-4 text-center lg:min-w-0"><span class="text-3xl leading-none font-light tracking-[-.05em]">{{ race.startDateTime|date('d') }}</span><span class="mt-1 text-xs font-semibold uppercase">{{ months[race.startDateTime|date('n') - 1] }}</span></time>
+                                        <div class="min-w-0 lg:col-start-2 lg:row-start-1"><h3 class="break-words text-sm font-medium">{{ race.name }}</h3><p class="mt-1 flex items-center gap-1.5 text-sm text-white/80"><svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#catalog-pin"></use></svg><span class="break-words">{{ race.startLocation }}</span></p></div>
+                                        <div class="col-span-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:justify-end sm:gap-5 lg:contents">
+                                            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:contents"><span class="whitespace-nowrap text-lg font-light lg:col-start-3 lg:row-start-1">{% if race.distanceInMeters % 1000 == 0 %}{{ (race.distanceInMeters / 1000)|number_format(0, ',', ' ') }}{% else %}{{ (race.distanceInMeters / 1000)|number_format(1, ',', ' ') }}{% endif %} km</span><span class="whitespace-nowrap text-base font-light lg:col-start-4 lg:row-start-1">{{ race.ascent|number_format(0, ',', ' ') }} D+</span><span class="whitespace-nowrap text-base font-light lg:col-start-5 lg:row-start-1">{{ race.descent|number_format(0, ',', ' ') }} D−</span></div>
+                                            {% if card.imported %}<div class="ml-auto w-fit lg:col-start-6 lg:col-span-2 lg:row-start-1 lg:justify-self-end"><span class="inline-flex min-h-10 w-[104px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-black/25 text-xs font-semibold" aria-label="Course déjà importée"><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><use href="#catalog-check"></use></svg>Importée</span></div>{% else %}<div class="ml-auto w-fit lg:col-start-6 lg:col-span-2 lg:row-start-1 lg:justify-self-end"><form action="{{ url('app.catalog.event.race.import', {eventId: race.eventId, raceId: race.id}) }}" method="post"><button type="submit" aria-label="Importer {{ race.name }}" class="inline-flex min-h-10 w-[104px] items-center justify-center gap-1.5 rounded-full border-0 bg-white py-1 text-xs font-semibold text-[#161616] hover:bg-[#e8eeff]"><svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M12 5v14m-7-7h14"/></svg>Importer</button></form></div>{% endif %}
+                                        </div>
+                                    </article>
+                                </li>
+                            {% else %}
+                                <li class="rounded-[28px] border border-white/[.18] bg-[rgba(20,23,26,.36)] p-5 text-sm">Aucune course ne correspond aux critères.</li>
+                            {% endfor %}
+                        </ul>
+                        <div class="mt-5 text-sm">{% include '_pagination.html.twig' with {pagination: result.pagination, route: 'app.catalog.event.list', routeParams: {q: search, distance: distance}} only %}</div>
+                    </section>
+                    <footer class="flex justify-end pt-8"><a class="inline-flex min-h-11 items-center rounded-[24px] border border-white/[.18] bg-black/55 px-4 text-sm backdrop-blur-[20px] hover:underline" href="https://commons.wikimedia.org/wiki/File:Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" target="_blank" rel="noopener noreferrer">Vallée de la Clarée · JeDiraisQue / Wikimedia Commons</a></footer>
+                </main>
+            </div>
+        </div>
+        {% include '_navigation.html.twig' with {mobile: true} %}
+    </div>
 {% endblock %}

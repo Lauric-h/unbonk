@@ -11,24 +11,23 @@
             <script src="{{ app.request.basePath }}/build/htmx.min.js" defer></script>
         {% endblock %}
     </head>
-    <body>
-        {% block navigation %}
-        {% if app.user %}
-            <nav style="border-bottom: 1px solid #ccc; padding: 10px; margin-bottom: 20px;">
-                <strong>Unbonk</strong>
-                <a href="{{ url('app.catalog.event.list') }}">Catalogue courses</a> |
-                <a href="{{ url('app.my_races.list') }}">Mes courses</a> |
-                <a href="{{ url('app.nutrition_plan.list') }}">Plans nutrition</a> |
-                <a href="{{ url('app.food.list') }}">Aliments</a> |
-                <a href="{{ url('app.brand.list') }}">Marques</a>
-                <span style="float: right;">
-                    Connecté : {{ app.user.getUser().username }} |
-                    <a href="{{ url('_logout_main') }}">Déconnexion</a>
-                </span>
-            </nav>
+    <body class="m-0">
+        {% set navigation %}{% block navigation %}
+            {% if app.user %}
+                {% include '_navigation.html.twig' %}
+                {% include '_navigation.html.twig' with {mobile: true} %}
+            {% endif %}
+        {% endblock %}{% endset %}
+        {% if navigation|trim %}
+            <div class="mx-auto min-h-dvh w-full max-w-[1600px] box-border px-4 py-3 pb-24 sm:px-8 sm:py-6">
+                <header class="mx-6 flex min-h-11 items-center justify-between gap-3">
+                    <div class="flex items-center gap-2"><span class="text-[17px] font-semibold">Unbonk</span><span class="hidden h-4 border-l border-white/40 sm:block"></span><span class="hidden text-sm md:inline">Carnet de trail</span></div>
+                    {% include '_logout.html.twig' %}
+                </header>
+                <div class="mx-6 mt-3 grid min-h-dvh grid-cols-1 items-start gap-x-6 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-x-6 lg:gap-x-9">
+                    {{ navigation|raw }}
+                    <div class="min-w-0">
         {% endif %}
-        {% endblock %}
-
         {% for type, messages in app.flashes %}
             {% for message in messages %}
                 <p><strong>{{ type|capitalize }} :</strong> {{ message }}</p>
@@ -36,5 +35,10 @@
         {% endfor %}
 
         {% block body %}{% endblock %}
+        {% if navigation|trim %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
     </body>
 </html>

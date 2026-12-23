@@ -1,20 +1,31 @@
-{% extends 'base.html.twig' %}
+{% extends 'user/auth_base.html.twig' %}
 
+{% block title %}Connexion · Ligne de Crête{% endblock %}
+{% block auth_heading %}Connexion{% endblock %}
+{% block auth_description %}Connecte-toi pour retrouver tes courses et tes plans nutrition.{% endblock %}
 
-{% block body %}
+{% block auth_content %}
     {% if error %}
-        <div>{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        <p role="alert" class="mt-5 rounded-2xl border border-red-200/30 bg-red-950/35 p-3 text-sm text-red-50">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
     {% endif %}
 
-    {{ form_start(form) }}
-        {{ form_row(form.email) }}
-        {{ form_row(form.password) }}
+    {{ form_start(form, {attr: {class: 'mt-6 grid gap-5'}}) }}
+        <div class="grid gap-2">
+            {{ form_label(form.email, 'Adresse e-mail', {label_attr: {class: 'text-sm font-semibold'}}) }}
+            {{ form_widget(form.email, {attr: {value: last_username, placeholder: 'toi@exemple.fr', autocomplete: 'email', class: 'min-h-16 w-full appearance-none rounded-full border border-white/25 bg-[#161e25]/80 px-5 text-base text-white placeholder:text-white/60 focus:border-white/55 focus:outline-none focus:ring-2 focus:ring-[#6B93FF]/40'}}) }}
+            <div class="text-sm text-red-100 [&_ul]:list-none [&_ul]:p-0">{{ form_errors(form.email) }}</div>
+        </div>
+        <div class="grid gap-2">
+            {{ form_label(form.password, 'Mot de passe', {label_attr: {class: 'text-sm font-semibold'}}) }}
+            {{ form_widget(form.password, {attr: {placeholder: 'Ton mot de passe', autocomplete: 'current-password', class: 'min-h-16 w-full appearance-none rounded-full border border-white/25 bg-[#161e25]/80 px-5 text-base text-white placeholder:text-white/60 focus:border-white/55 focus:outline-none focus:ring-2 focus:ring-[#6B93FF]/40'}}) }}
+            <div class="text-sm text-red-100 [&_ul]:list-none [&_ul]:p-0">{{ form_errors(form.password) }}</div>
+        </div>
 
         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-    <button type="submit">login</button>
+        <button type="submit" class="min-h-16 appearance-none rounded-full border-0 bg-white px-5 text-base font-semibold text-[#161616] hover:bg-[#e8eeff]">Se connecter</button>
     {{ form_end(form) }}
 
+    <p class="mt-6 text-center"><a href="{{ url('app.user.register') }}" class="min-h-11 inline-flex items-center justify-center rounded-full px-5 text-base font-semibold underline underline-offset-4 hover:text-[#d4deff]">Créer un compte</a></p>
 {% endblock %}
 
 

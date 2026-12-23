@@ -1,0 +1,5 @@
+{% if app.user %}
+    <a href="{{ url('_logout_main') }}" aria-label="Déconnexion" title="Déconnexion" class="grid size-11 shrink-0 place-items-center rounded-full border border-current/20 text-inherit transition-colors hover:bg-[#6B93FF] hover:text-[#161616] focus-visible:outline-2 focus-visible:outline-[#6B93FF] box-border">
+        <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17v2H5V5h5v2m4 1 4 4-4 4m4-4H9"/></svg>
+    </a>
+{% endif %}

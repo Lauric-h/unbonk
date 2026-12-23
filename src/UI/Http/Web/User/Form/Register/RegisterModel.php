@@ -12,6 +12,7 @@ final class RegisterModel
         #[Assert\NotBlank]
         public ?string $email = null,
         #[Assert\NotBlank]
+        #[Assert\Length(min: 12, minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.')]
         public ?string $password = null,
     ) {
     }

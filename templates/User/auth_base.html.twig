@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block navigation %}{% endblock %}
+
+{% block body %}
+    <div class="auth-app relative isolate flex min-h-dvh flex-col bg-[#121a24] font-sans text-white">
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div class="absolute -inset-2 motion-safe:animate-[landscape_50s_ease-in-out_infinite_alternate]">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG/1920px-Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" alt="" class="size-full object-cover object-[62%_center]">
+            </div>
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,13,20,.35),rgba(8,13,20,.20)_35%,rgba(8,13,20,.42))]"></div>
+        </div>
+
+        <main class="relative z-10 grid flex-1 place-items-center px-4 py-8 sm:px-8 sm:py-12">
+            <section aria-labelledby="auth-heading" class="w-full max-w-[650px] rounded-[36px] border border-white/[.18] bg-[rgba(20,23,26,.48)] p-6 shadow-2xl backdrop-blur-[28px] sm:p-8">
+                <header class="flex items-center gap-4 border-b border-white/25 pb-6">
+                    <span class="grid size-16 shrink-0 place-items-center rounded-full bg-white text-[#161616]" aria-label="Ligne de Crête">
+                        <svg aria-hidden="true" class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 7-11 4 6 3-4 4 9H3Zm5-6 2 2 3-3" /></svg>
+                    </span>
+                    <div>
+                        <p class="text-xl font-semibold sm:text-2xl">Ligne de Crête</p>
+                        <p class="mt-1 text-sm text-white/80 sm:text-base">Carnet de trail</p>
+                    </div>
+                </header>
+
+                <div class="mt-7">
+                    <p class="flex items-center gap-2 text-xs font-semibold tracking-[.16em] text-white/90 uppercase"><span class="size-2 rounded-full bg-[#6B93FF]"></span>Espace trail</p>
+                    <h1 id="auth-heading" class="mt-3 text-[22px] font-semibold sm:text-2xl">{% block auth_heading %}{% endblock %}</h1>
+                    <p class="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">{% block auth_description %}{% endblock %}</p>
+                    {% block auth_content %}{% endblock %}
+                </div>
+            </section>
+        </main>
+
+        <footer class="relative z-10 mx-4 mb-4 flex justify-center sm:mx-8 sm:justify-end">
+            <a class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[.18] bg-black/45 px-4 text-xs backdrop-blur-xl hover:bg-black/60 sm:text-sm" href="https://commons.wikimedia.org/wiki/File:Vall%C3%A9e_de_la_Clar%C3%A9e_14.JPG" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Zm-8 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg>
+                <span>Vallée de la Clarée <span class="hidden sm:inline">· JeDiraisQue / Wikimedia Commons</span></span>
+                <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 17 7M8 7h9v9" /></svg>
+            </a>
+        </footer>
+    </div>
+{% endblock %}
